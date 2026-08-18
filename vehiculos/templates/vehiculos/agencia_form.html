@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if form.instance.pk %}Editar{% else %}Nueva{% endif %} Agencia | CIAUTO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+            position: relative;
+        }
+
+        /* Patrón de fondo sutil */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234f46e5' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .form-card {
+            max-width: 1200px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 55px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Lado del formulario */
+        .form-side {
+            flex: 1.2;
+            padding: 48px 44px;
+            background: #ffffff;
+        }
+
+        /* Lado de la marca */
+        .brand-side {
+            flex: 0.9;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 48px 32px;
+            overflow: hidden;
+        }
+
+        /* Decoración de fondo */
+        .brand-side::before {
+            content: "⛩️";
+            position: absolute;
+            font-size: 180px;
+            opacity: 0.05;
+            bottom: -30px;
+            right: -30px;
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+
+        .brand-side::after {
+            content: "⚡";
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.05;
+            top: -20px;
+            left: -20px;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo i {
+            font-size: 4rem;
+            color: #e63946;
+            filter: drop-shadow(0 0 15px rgba(230, 57, 70, 0.5));
+        }
+
+        .brand-side h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #e63946 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand-side p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+            max-width: 260px;
+        }
+
+        .badge-info {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Header del formulario */
+        .form-header {
+            margin-bottom: 32px;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-header .sub {
+            color: #64748b;
+            font-size: 0.9rem;
+            border-left: 3px solid #e63946;
+            padding-left: 14px;
+            margin-top: 8px;
+        }
+
+        /* Estilos de formulario modernos */
+        .django-form {
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .form-group label i {
+            color: #e63946;
+            margin-right: 6px;
+            width: 18px;
+        }
+
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+            background: #fafcff;
+        }
+
+        .form-group input:hover {
+            border-color: #cbd5e1;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e63946;
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.12);
+            background: white;
+        }
+
+        /* Campos con error */
+        .form-group.has-error input,
+        .form-group.has-error select {
+            border-color: #e63946;
+            background: #fef2f2;
+        }
+
+        .errorlist {
+            color: #e63946;
+            font-size: 0.7rem;
+            font-weight: 500;
+            list-style: none;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .errorlist li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .errorlist li::before {
+            content: "⚠️";
+            font-size: 0.7rem;
+        }
+
+        .help-text {
+            color: #94a3b8;
+            font-size: 0.7rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Botones */
+        .button-bar {
+            display: flex;
+            gap: 16px;
+            margin-top: 36px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-save i {
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+
+        .btn-save:hover i {
+            transform: scale(1.1);
+        }
+
+        .btn-cancel {
+            background: #f8fafc;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.25s;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        /* Animación de entrada */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-card {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .form-card {
+                flex-direction: column;
+                max-width: 600px;
+            }
+            .brand-side {
+                padding: 32px 24px;
+                min-height: 260px;
+            }
+            .form-side {
+                padding: 32px 28px;
+            }
+            .form-header h2 {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-side {
+                padding: 24px 20px;
+            }
+            .button-bar {
+                flex-direction: column;
+            }
+            .btn-save, .btn-cancel {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="form-card">
+    <div class="form-side">
+        <div class="form-header">
+            <h2>
+                <i class="fas fa-building" style="color: #e63946;"></i> 
+                {% if form.instance.pk %}Editar Agencia{% else %}Nueva Agencia{% endif %}
+            </h2>
+            <div class="sub">
+                <i class="fas fa-tag"></i> Complete los datos. El código será usado en el formato de etiquetas: <strong>AGENCIA-CÓDIGO-######</strong>
+            </div>
+        </div>
+        
+        <form method="post" class="django-form" novalidate>
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group {% if field.errors %}has-error{% endif %}">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <div class="help-text">
+                        <i class="fas fa-info-circle" style="color: #94a3b8;"></i>
+                        <span>{{ field.help_text }}</span>
+                    </div>
+                {% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+            
+            <div class="button-bar">
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i> 
+                    {% if form.instance.pk %}Actualizar{% else %}Crear Agencia{% endif %}
+                </button>
+                <a href="{% url 'vehiculos:lista_agencias' %}" class="btn-cancel">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+    <div class="brand-side">
+        <div class="brand-logo">
+            <i class="fas fa-industry"></i>
+        </div>
+        <h3>CIAUTO</h3>
+        <p>Sistema integral de gestión de etiquetas vehiculares con tecnología de punta</p>
+        <div class="badge-info">
+            <i class="fas fa-qrcode"></i>
+            <span>Formato etiqueta: AGC-COD-######</span>
+        </div>
+        <div style="margin-top: 28px; font-size: 0.7rem; opacity: 0.7;">
+            <i class="fas fa-shield-alt"></i> Datos seguros · Trazabilidad completa
+        </div>
+    </div>
+</div>
+
+<script>
+    // Añadir clases automáticas para campos requeridos
+    document.querySelectorAll('.form-group input, .form-group select, .form-group textarea').forEach(field => {
+        if (field.hasAttribute('required')) {
+            field.style.borderLeft = '3px solid #e63946';
+        }
+        
+        // Añadir icono a los labels
+        const label = field.closest('.form-group')?.querySelector('label');
+        if (label && !label.querySelector('i')) {
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-' + (field.type === 'text' ? 'font' : field.type === 'email' ? 'envelope' : 'pencil-alt');
+            label.prepend(icon);
+        }
+    });
+</script>
+</body>
+</html>

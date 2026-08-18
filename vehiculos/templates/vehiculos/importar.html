@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CIAUTO · Importar vehículos | Parque Industrial Autopartista</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #E8ECF2;
+            font-family: 'Inter', sans-serif;
+            color: #1A2533;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+            position: relative;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(42, 74, 106, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(42, 74, 106, 0.04) 0%, transparent 50%);
+        }
+
+        /* Scrollbar estilo CIAUTO */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #D5DCE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4A6A8A;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2A4A6A;
+        }
+
+        /* Partículas animadas (efecto de lujo) - en azul */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(42, 74, 106, 0.2);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .import-card {
+            max-width: 720px;
+            width: 100%;
+            background: #FFFFFF;
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid #E5EAF0;
+            overflow: hidden;
+            box-shadow: 
+                0 20px 40px -10px rgba(0,0,0,0.08),
+                0 0 0 1px rgba(42, 74, 106, 0.05) inset;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1), box-shadow 0.4s;
+            animation: fadeSlideUp 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .import-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 30px 50px -15px rgba(0,0,0,0.12),
+                0 0 0 1px rgba(42, 74, 106, 0.1) inset;
+        }
+
+        /* Header con detalle de línea decorativa - Azul */
+        .card-header {
+            background: linear-gradient(125deg, #0F1A28 0%, #1A2533 100%);
+            padding: 32px 36px 28px;
+            border-bottom: 1px solid rgba(42, 74, 106, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(42, 74, 106, 0.15), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: pulseGlow 6s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4A8AF5, transparent);
+            opacity: 0.5;
+        }
+
+        .card-header h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+
+        .card-header h2 i {
+            color: #4A8AF5;
+            font-size: 2.1rem;
+            filter: drop-shadow(0 0 10px rgba(42, 74, 106, 0.2));
+        }
+
+        .card-header .subtitle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: #A0B4D0;
+            border-left: 3px solid #4A8AF5;
+            padding-left: 16px;
+            opacity: 0.9;
+        }
+        .card-header .subtitle i {
+            color: #4A8AF5;
+            font-size: 0.9rem;
+        }
+        .card-header .badge-format {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(42, 74, 106, 0.2);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #4A8AF5;
+            border: 1px solid rgba(42, 74, 106, 0.2);
+            margin-left: 8px;
+        }
+
+        .card-body {
+            padding: 36px 36px 32px;
+        }
+
+        /* Mensajes estilo premium - Azul */
+        .messages {
+            margin-bottom: 32px;
+        }
+        .alert {
+            padding: 16px 22px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            backdrop-filter: blur(8px);
+            background: #F5F7FA;
+            border-left: 5px solid;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.3s;
+            animation: slideInMessage 0.4s ease;
+        }
+        @keyframes slideInMessage {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .alert:hover {
+            transform: translateX(4px);
+        }
+        .alert-success {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.08);
+            color: #065F46;
+        }
+        .alert-error, .alert-warning {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+            color: #991B1B;
+        }
+        .alert-info {
+            border-left-color: #2A4A6A;
+            background: rgba(42, 74, 106, 0.06);
+            color: #1A2533;
+        }
+        .alert i {
+            font-size: 1.3rem;
+        }
+
+        /* Formulario refinado */
+        .form-group {
+            margin-bottom: 28px;
+        }
+        label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #4A6A8A;
+            margin-bottom: 12px;
+        }
+        label i {
+            font-size: 1rem;
+            color: #2A4A6A;
+        }
+        label .label-badge {
+            background: #E5ECF5;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 400;
+            color: #2A4A6A;
+            letter-spacing: 0.5px;
+        }
+
+        /* Estilo moderno para input file - Azul */
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .file-input-wrapper .file-icon-overlay {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #4A6A8A;
+            opacity: 0.6;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .file-input-wrapper:hover .file-icon-overlay {
+            opacity: 1;
+            color: #2A4A6A;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            background: #F5F7FA;
+            border: 2px dashed #D5DCE6;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1A2533;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        input[type="file"]:hover {
+            background: #F0F4F8;
+            border-color: #4A6A8A;
+            border-style: solid;
+        }
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #2A4A6A;
+            box-shadow: 0 0 0 4px rgba(42, 74, 106, 0.08);
+            background: #FFFFFF;
+            border-style: solid;
+        }
+        input[type="file"]:valid {
+            border-color: #10b981;
+            border-style: solid;
+            background: rgba(16, 185, 129, 0.04);
+        }
+
+        input[type="file"]::file-selector-button {
+            background: linear-gradient(135deg, #2A4A6A, #4A6A8A);
+            border: none;
+            border-radius: 14px;
+            padding: 8px 24px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-right: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(42, 74, 106, 0.15);
+        }
+        input[type="file"]::file-selector-button:hover {
+            background: linear-gradient(135deg, #3A5A7A, #5A7A9A);
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(42, 74, 106, 0.25);
+        }
+        input[type="file"]:valid::file-selector-button {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .help-text {
+            font-size: 0.7rem;
+            color: #6A8AAA;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .help-text i {
+            color: #4A6A8A;
+            font-size: 0.8rem;
+        }
+        .help-text .pill {
+            background: #E5ECF5;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            color: #2A4A6A;
+            border: 1px solid #D5DCE6;
+            font-weight: 500;
+        }
+
+        .errorlist {
+            list-style: none;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: #991B1B;
+            background: rgba(239, 68, 68, 0.06);
+            padding: 6px 14px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* Botones refinados - Azul */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 38px;
+            flex-wrap: wrap;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #2A4A6A, #4A6A8A);
+            border: none;
+            padding: 15px 34px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #FFFFFF;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s;
+            flex: 1.5;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(42, 74, 106, 0.2);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .btn-submit:hover::before {
+            opacity: 1;
+        }
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #3A5A7A, #5A7A9A);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(42, 74, 106, 0.3);
+            color: #FFFFFF;
+        }
+        .btn-submit:active {
+            transform: translateY(0px) scale(0.98);
+        }
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-submit i {
+            font-size: 1.1rem;
+        }
+
+        .btn-cancel {
+            background: #FFFFFF;
+            border: 1.5px solid #D5DCE6;
+            padding: 15px 30px;
+            border-radius: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #4A5A6A;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            justify-content: center;
+            flex: 1;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .btn-cancel:hover {
+            background: #F5F7FA;
+            border-color: #B0C4D8;
+            color: #1A2533;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        /* Footer elegante */
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.7rem;
+            color: #6A8AAA;
+            border-top: 1px solid #E5EAF0;
+            padding-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        footer i {
+            color: #4A6A8A;
+            font-size: 0.75rem;
+        }
+        footer .footer-divider {
+            width: 1px;
+            height: 16px;
+            background: #D5DCE6;
+        }
+
+        /* Estilo para el nombre del archivo seleccionado */
+        .file-name-display {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #F0F4F8;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #2A4A6A;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #D5DCE6;
+        }
+        .file-name-display.show {
+            display: inline-flex;
+        }
+        .file-name-display i {
+            color: #10b981;
+        }
+
+        /* =============================================
+           INDUSTRIAL BADGE
+           ============================================= */
+        .industrial-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #F0F4F8;
+            border: 1px solid #D5DCE6;
+            border-radius: 40px;
+            padding: 4px 16px 4px 12px;
+            font-size: 0.6rem;
+            color: #4A6A8A;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .industrial-badge i {
+            color: #2A4A6A;
+            font-size: 0.7rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 550px) {
+            .card-header {
+                padding: 24px 20px 20px;
+            }
+            .card-body {
+                padding: 24px 20px 28px;
+            }
+            .card-header h2 {
+                font-size: 1.4rem;
+            }
+            .card-header .subtitle {
+                font-size: 0.75rem;
+                padding-left: 12px;
+            }
+            .btn-submit, .btn-cancel {
+                padding: 12px 18px;
+                font-size: 0.8rem;
+                flex: 1 1 100%;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            input[type="file"] {
+                padding: 12px 16px 12px 44px;
+                font-size: 0.8rem;
+            }
+            .file-input-wrapper .file-icon-overlay {
+                left: 14px;
+                font-size: 1rem;
+            }
+            .card-header .badge-format {
+                font-size: 0.55rem;
+                padding: 2px 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card-header h2 {
+                font-size: 1.2rem;
+            }
+            .card-header h2 i {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas de fondo -->
+    <div class="particles" id="particles"></div>
+
+    <div class="import-card">
+        <div class="card-header">
+            <h2>
+                <i class="fas fa-upload"></i> Importar vehículos
+                <span class="badge-format"><i class="fas fa-file-csv"></i> CSV</span>
+            </h2>
+            <div class="subtitle">
+                <i class="fas fa-chart-line"></i>
+                Gestión premium · Carga masiva de inventario con precisión
+                <span style="margin-left:auto;font-size:0.6rem;color:#6A8AAA;">
+                    <i class="fas fa-clock"></i> <span id="currentTime"></span>
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Mensajes Django mejorados -->
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <i class="fas fa-{% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" id="importForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_archivo">
+                        <i class="fas fa-cloud-upload-alt"></i> Archivo CSV · Datos vehiculares
+                        <span class="label-badge">requerido</span>
+                    </label>
+                    <div class="file-input-wrapper">
+                        <i class="fas fa-file-code file-icon-overlay"></i>
+                        {{ form.archivo }}
+                    </div>
+                    <div class="file-name-display" id="fileNameDisplay">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="fileNameText">archivo.csv</span>
+                        <span style="font-size:0.6rem;color:#6A8AAA;margin-left:4px;">seleccionado</span>
+                    </div>
+                    {% if form.archivo.help_text %}
+                    <div class="help-text">
+                        <i class="fas fa-info-circle"></i> {{ form.archivo.help_text }}
+                    </div>
+                    {% endif %}
+                    {{ form.archivo.errors }}
+                    <div class="help-text">
+                        <i class="fas fa-columns"></i> Columnas requeridas:
+                        <span class="pill">AGENCIA</span>
+                        <span class="pill">CHASIS</span>
+                        <span class="pill">MOTOR</span>
+                        <span class="pill">COLOR</span>
+                        <span class="pill">MARCA</span>
+                        <span class="pill">DESCRIPCION</span>
+                        <span class="pill">LOTE</span>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-upload"></i>
+                        <span>Subir e importar</span>
+                    </button>
+                    <a href="{% url 'vehiculos:lista_vehiculos' %}" class="btn-cancel">
+                        <i class="fas fa-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+            <footer>
+                <i class="fas fa-database"></i> Actualización en tiempo real
+                <span class="footer-divider"></span>
+                <i class="fas fa-shield-alt"></i> Cifrado seguro
+                <span class="footer-divider"></span>
+                <i class="fas fa-check-circle"></i> Validación automática
+                <span class="footer-divider"></span>
+                <span style="color:#6A8AAA;">CIAUTO · Parque Industrial Autopartista</span>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // 1. PARTÍCULAS DE FONDO
+            // ============================================================
+            const particlesContainer = document.getElementById('particles');
+            if (particlesContainer) {
+                for (let i = 0; i < 25; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.width = (Math.random() * 3 + 1) + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.animationDuration = (Math.random() * 25 + 15) + 's';
+                    particle.style.animationDelay = (Math.random() * 20) + 's';
+                    particle.style.opacity = Math.random() * 0.4 + 0.1;
+                    particlesContainer.appendChild(particle);
+                }
+            }
+
+            // ============================================================
+            // 2. RELOJ EN TIEMPO REAL
+            // ============================================================
+            function updateClock() {
+                const timeEl = document.getElementById('currentTime');
+                if (timeEl) {
+                    const now = new Date();
+                    timeEl.textContent = now.toLocaleTimeString('es-EC', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 30000);
+
+            // ============================================================
+            // 3. MEJORA DEL INPUT FILE - MOSTRAR NOMBRE
+            // ============================================================
+            const fileInput = document.getElementById('id_archivo');
+            const fileNameDisplay = document.getElementById('fileNameDisplay');
+            const fileNameText = document.getElementById('fileNameText');
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files.length > 0) {
+                        const file = this.files[0];
+                        const fileName = file.name;
+                        const fileSize = (file.size / 1024).toFixed(1);
+
+                        // Mostrar nombre del archivo
+                        if (fileNameDisplay && fileNameText) {
+                            fileNameText.textContent = fileName + ' (' + fileSize + ' KB)';
+                            fileNameDisplay.classList.add('show');
+                        }
+
+                        // Validar extensión
+                        const validExtensions = ['.csv', '.CSV'];
+                        const isValid = validExtensions.some(ext => fileName.endsWith(ext));
+
+                        if (isValid) {
+                            this.style.borderColor = '#10b981';
+                            this.style.borderStyle = 'solid';
+                            this.style.background = 'rgba(16, 185, 129, 0.04)';
+                            if (fileNameDisplay) {
+                                fileNameDisplay.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                                fileNameDisplay.style.background = 'rgba(16, 185, 129, 0.04)';
+                            }
+                            // Cambiar texto del botón
+                            const submitBtn = document.getElementById('submitBtn');
+                            if (submitBtn) {
+                                submitBtn.innerHTML = '<i class="fas fa-upload"></i> <span>Importar ' + fileName + '</span>';
+                            }
+                        } else {
+                            this.style.borderColor = '#ef4444';
+                            this.style.borderStyle = 'solid';
+                            this.style.background = 'rgba(239, 68, 68, 0.04)';
+                            if (fileNameDisplay) {
+                                fileNameDisplay.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                                fileNameDisplay.style.background = 'rgba(239, 68, 68, 0.04)';
+                            }
+                            // Mostrar advertencia sutil
+                            const helpText = this.closest('.form-group').querySelector('.help-text:last-of-type');
+                            if (helpText) {
+                                const warning = document.createElement('span');
+                                warning.className = 'pill';
+                                warning.style.background = 'rgba(239, 68, 68, 0.08)';
+                                warning.style.color = '#991B1B';
+                                warning.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                                warning.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Formato no válido';
+                                const oldWarning = helpText.querySelector('.pill.warning');
+                                if (oldWarning) oldWarning.remove();
+                                helpText.appendChild(warning);
+                                setTimeout(() => {
+                                    if (warning.parentNode) warning.remove();
+                                }, 4000);
+                            }
+                        }
+                    } else {
+                        // No hay archivo seleccionado
+                        if (fileNameDisplay) {
+                            fileNameDisplay.classList.remove('show');
+                        }
+                        this.style.borderColor = '#D5DCE6';
+                        this.style.borderStyle = 'dashed';
+                        this.style.background = '#F5F7FA';
+                        // Restaurar botón
+                        const submitBtn = document.getElementById('submitBtn');
+                        if (submitBtn) {
+                            submitBtn.innerHTML = '<i class="fas fa-upload"></i> <span>Subir e importar</span>';
+                        }
+                        // Remover warnings
+                        const helpText = this.closest('.form-group').querySelector('.help-text:last-of-type');
+                        if (helpText) {
+                            const warning = helpText.querySelector('.pill.warning');
+                            if (warning) warning.remove();
+                        }
+                    }
+                });
+            }
+
+            // ============================================================
+            // 4. EFECTO DE CARGA AL ENVIAR
+            // ============================================================
+            const form = document.getElementById('importForm');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (form && submitBtn) {
+                form.addEventListener('submit', function(e) {
+                    const fileInput = document.getElementById('id_archivo');
+                    if (fileInput && fileInput.files.length > 0) {
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Procesando...';
+                        submitBtn.disabled = true;
+                        submitBtn.style.opacity = '0.8';
+                    }
+                });
+            }
+
+            // ============================================================
+            // 5. DRAG & DROP SOPORTE
+            // ============================================================
+            const fileWrapper = document.querySelector('.file-input-wrapper');
+            if (fileWrapper) {
+                let dragCounter = 0;
+
+                fileWrapper.addEventListener('dragenter', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragCounter++;
+                    this.style.borderColor = '#2A4A6A';
+                    this.style.background = 'rgba(42, 74, 106, 0.04)';
+                    this.style.transition = 'all 0.3s';
+                });
+
+                fileWrapper.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.style.borderColor = '#4A6A8A';
+                    this.style.background = 'rgba(42, 74, 106, 0.06)';
+                });
+
+                fileWrapper.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragCounter--;
+                    if (dragCounter <= 0) {
+                        dragCounter = 0;
+                        this.style.borderColor = '#D5DCE6';
+                        this.style.background = '#F5F7FA';
+                    }
+                });
+
+                fileWrapper.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragCounter = 0;
+                    this.style.borderColor = '#D5DCE6';
+                    this.style.background = '#F5F7FA';
+
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const fileInput = document.getElementById('id_archivo');
+                        if (fileInput) {
+                            const dt = new DataTransfer();
+                            dt.items.add(files[0]);
+                            fileInput.files = dt.files;
+                            const event = new Event('change', { bubbles: true });
+                            fileInput.dispatchEvent(event);
+                        }
+                    }
+                });
+            }
+
+            console.log('🚀 CIAUTO · Importación de vehículos');
+            console.log('📋 Formatos soportados: .csv');
+            console.log('🏭 Parque Industrial Autopartista');
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agencias | Sistema de Etiquetas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', sans-serif;
+            padding: 32px 24px;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header y breadcrumb */
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3a5f, #2c5282);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            color: #2b6cb0;
+            background: none;
+            -webkit-background-clip: unset;
+        }
+
+        .breadcrumb {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #4a627a;
+        }
+
+        .breadcrumb a {
+            color: #2b6cb0;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Botón nuevo */
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            gap: 16px;
+        }
+
+        .btn-new {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-new i {
+            font-size: 1rem;
+        }
+
+        .btn-new:hover {
+            background: #14314e;
+            transform: translateY(-2px);
+        }
+
+        /* Tabla */
+        .table-wrapper {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2edf7;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .data-table thead tr {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 18px 20px;
+            font-weight: 600;
+            color: #1e3a5f;
+            letter-spacing: 0.3px;
+        }
+
+        .data-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fbfd;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+        }
+
+        .acciones a {
+            color: #5c6e82;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .acciones a.edit:hover {
+            color: #2b6cb0;
+        }
+
+        .acciones a.delete:hover {
+            color: #c53030;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 48px 20px;
+            color: #7c8ea0;
+            font-size: 1rem;
+        }
+
+        .empty-message i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5c6e82;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 24px;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 20px 16px; }
+            .data-table th, .data-table td { padding: 12px 14px; }
+            .acciones { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-building"></i> Agencias registradas</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'vehiculos:home' %}"><i class="fas fa-home"></i> Inicio</a> / Agencias
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <div></div> <!-- spacer -->
+        <a href="{% url 'vehiculos:crear_agencia' %}" class="btn-new">
+            <i class="fas fa-plus-circle"></i> Nueva agencia
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Código</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in agencias %}
+                <tr>
+                    <td><i class="fas fa-building" style="color: #718096; margin-right: 10px;"></i> {{ a.nombre }}</td>
+                    <td><span style="background: #eef2f6; padding: 4px 10px; border-radius: 30px; font-family: monospace;">{{ a.codigo }}</span></td>
+                    <td class="acciones">
+                        <a href="{% url 'vehiculos:editar_agencia' a.pk %}" class="edit" title="Editar"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'vehiculos:eliminar_agencia' a.pk %}" class="delete" title="Eliminar" onclick="return confirm('¿Eliminar esta agencia? Se perderán sus datos.');"><i class="fas fa-trash-alt"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-message">
+                        <i class="fas fa-inbox"></i><br>
+                        No hay agencias cargadas. <a href="{% url 'vehiculos:crear_agencia' %}" style="color: #2b6cb0;">Crear primera agencia</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        <i class="fas fa-tag"></i> Gestión de agencias · Código único por agencia
+    </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIAUTO | Gestión de Vehículos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #F0F7FF; color: #0A2B42; }
+        
+        .app-container { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0A2B42 0%, #0D3B5E 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .sidebar-header { padding: 28px 24px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .sidebar-header h2 { font-family: 'Orbitron', monospace; font-size: 1.5rem; color: white; }
+        .sidebar-header p { font-size: 0.7rem; color: #B3D9FF; margin-top: 6px; }
+        .nav-menu { padding: 20px 16px; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: #E1F0FF;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .nav-link i { width: 24px; }
+        .nav-link:hover { background: rgba(255,255,255,0.12); color: white; }
+        .nav-link.active { background: white; color: #0A2B42; }
+        
+        .main-content { flex: 1; margin-left: 280px; padding: 24px 32px; background: #F8FCFE; min-height: 100vh; }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #DCE8F5;
+        }
+        .page-title h1 { font-size: 1.8rem; font-weight: 700; color: #0A2B42; }
+        .page-title p { font-size: 0.85rem; color: #4A6F8F; margin-top: 4px; }
+        .date-badge {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            border: 1px solid #CDDFF5;
+            color: #1E6DF2;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #E3EEFC;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: #1E6DF2; }
+        .stat-icon { font-size: 2rem; color: #1E6DF2; margin-bottom: 12px; }
+        .stat-value { font-size: 2rem; font-weight: 800; font-family: 'Orbitron', monospace; color: #0A2B42; }
+        .stat-label { font-size: 0.75rem; color: #5F7F9E; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .filters-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            border: 1px solid #E3EEFC;
+        }
+        .filter-group { flex: 1; min-width: 160px; }
+        .filter-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #1E6DF2;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: #F9FCFE;
+            border: 1px solid #CDE1F5;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+        }
+        .btn-filter {
+            background: #1E6DF2;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-filter:hover { background: #0A5AD6; }
+        .btn-secondary {
+            background: white;
+            border: 1.5px solid #CDE1F5;
+            color: #1E6DF2;
+            padding: 10px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .btn-secondary:hover { background: #EFF5FF; border-color: #1E6DF2; }
+        
+        .action-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+        .btn-primary {
+            background: linear-gradient(135deg, #1E6DF2 0%, #0A5AD6 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(30,109,242,0.3); }
+        
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            overflow-x: auto;
+            border: 1px solid #E3EEFC;
+        }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th, .data-table td { padding: 16px 14px; text-align: left; border-bottom: 1px solid #E9F0F8; }
+        .data-table th { color: #0A2B42; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; background: #F3F8FF; }
+        .data-table tr:hover { background: #F5F9FF; }
+        .badge-etiqueta {
+            background: #E9F2FE;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-family: monospace;
+            font-weight: 600;
+            color: #1E6DF2;
+        }
+        .action-icons { display: flex; gap: 12px; }
+        .action-icons a { color: #7F9BC0; text-decoration: none; transition: color 0.2s; }
+        .action-icons a:hover { color: #1E6DF2; }
+        
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+        .pagination a, .pagination span {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #CDE1F5;
+            text-decoration: none;
+            color: #1E6DF2;
+            transition: all 0.2s;
+        }
+        .pagination a:hover { background: #1E6DF2; color: white; border-color: #1E6DF2; }
+        .pagination .current { background: #1E6DF2; color: white; border-color: #1E6DF2; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        footer { text-align: center; margin-top: 40px; padding-top: 20px; font-size: 0.7rem; color: #6D8DB0; border-top: 1px solid #E3EEFC; }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); position: fixed; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-tag"></i> CIAUTO</h2>
+            <p>Sistema de Gestión Vehicular</p>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:home' %}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_vehiculos' %}" class="nav-link active">
+                    <i class="fas fa-car"></i> Vehículos
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_agencias' %}" class="nav-link">
+                    <i class="fas fa-building"></i> Agencias
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_marcas' %}" class="nav-link">
+                    <i class="fas fa-trademark"></i> Marcas
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:info_diaria_dashboard' %}" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Info Diaria
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h1><i class="fas fa-car" style="color: #1E6DF2;"></i> Inventario de Vehículos</h1>
+                <p>Gestión completa de flota vehicular</p>
+            </div>
+            <div class="date-badge"><i class="fas fa-calendar-alt"></i> <span id="currentDate"></span></div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-car"></i></div><div class="stat-value">{{ total_vehiculos|default:"0" }}</div><div class="stat-label">Total Vehículos</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-trademark"></i></div><div class="stat-value">{{ total_marcas|default:"0" }}</div><div class="stat-label">Marcas</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-building"></i></div><div class="stat-value">{{ total_agencias|default:"0" }}</div><div class="stat-label">Agencias</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar"></i></div><div class="stat-value">{% now "Y" %}</div><div class="stat-label">Año Actual</div></div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'vehiculos:crear_vehiculo' %}" class="btn-primary"><i class="fas fa-plus-circle"></i> Nuevo Vehículo</a>
+            <a href="{% url 'vehiculos:importar_vehiculos' %}" class="btn-secondary"><i class="fas fa-file-upload"></i> Importar</a>
+            <!-- ✅ CORREGIDO: Exportar Excel con URL directa -->
+            <a href="/exportar-excel/" class="btn-secondary"><i class="fas fa-file-excel"></i> Exportar Excel</a>
+        </div>
+
+        <!-- Filtros simplificados -->
+        <div class="filters-bar">
+            <div class="filter-group"><label>Buscar</label><input type="text" id="searchInput" placeholder="VIN, modelo o etiqueta..."></div>
+            <div class="filter-group"><label>Marca</label><select id="marcaFilter">
+                <option value="">Todas</option>
+                {% for m in marcas_list %}
+                <option value="{{ m.nombre }}">{{ m.nombre }}</option>
+                {% endfor %}
+            </select></div>
+            <button class="btn-filter" id="filterBtn">Filtrar</button>
+            <button class="btn-secondary" id="resetBtn">Limpiar</button>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Etiqueta</th>
+                        <th>Marca</th>
+                        <th>VIN</th>
+                        <th>Modelo</th>
+                        <th>Motor</th>
+                        <th>Color</th>
+                        <th>Año</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for v in vehiculos %}
+                    <tr>
+                        <td><span class="badge-etiqueta">{{ v.etiqueta|default:"---" }}</span></td>
+                        <td>{{ v.marca.nombre|default:"-" }}</td>
+                        <td><code>{{ v.vin|default:"—" }}</code></td>
+                        <td>{{ v.modelo|default:"—" }}</td>
+                        <td>{{ v.motor|default:"—" }}</td>
+                        <td>{{ v.color|default:"—" }}</td>
+                        <td>{{ v.anio|default:"—" }}</td>
+                        <td class="action-icons">
+                            <a href="{% url 'vehiculos:editar_vehiculo' v.pk %}"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'vehiculos:eliminar_vehiculo' v.pk %}" onclick="return confirm('¿Eliminar vehículo?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-car-side"></i>
+                            <p>No hay vehículos registrados</p>
+                            <a href="{% url 'vehiculos:crear_vehiculo' %}" class="btn-primary">Crear primer vehículo</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if vehiculos.has_other_pages %}
+        <div class="pagination">
+            {% if vehiculos.has_previous %}<a href="?page=1">«</a><a href="?page={{ vehiculos.previous_page_number }}">‹</a>{% endif %}
+            <span class="current">{{ vehiculos.number }}/{{ vehiculos.paginator.num_pages }}</span>
+            {% if vehiculos.has_next %}<a href="?page={{ vehiculos.next_page_number }}">›</a><a href="?page={{ vehiculos.paginator.num_pages }}">»</a>{% endif %}
+        </div>
+        {% endif %}
+
+        <footer><i class="fas fa-tag"></i> Sistema de etiquetado automático | Formato: AGENCIA-MARCA-######</footer>
+    </main>
+</div>
+
+<script>
+    // Fecha actual
+    document.getElementById('currentDate').innerText = new Date().toLocaleDateString('es-ES');
+    
+    // Función de filtrado SIMPLE y SEGURO
+    function filtrarTabla() {
+        const busqueda = document.getElementById('searchInput').value.toLowerCase();
+        const marca = document.getElementById('marcaFilter').value.toLowerCase();
+        const filas = document.querySelectorAll('#tableBody tr');
+        
+        filas.forEach(fila => {
+            // Saltar si es la fila de "no hay resultados"
+            if (fila.querySelector('.empty-state')) return;
+            
+            const textoCompleto = fila.innerText.toLowerCase();
+            const celdaMarca = fila.cells[1]?.innerText.toLowerCase() || '';
+            
+            let mostrar = true;
+            
+            if (busqueda && !textoCompleto.includes(busqueda)) {
+                mostrar = false;
+            }
+            
+            if (marca && celdaMarca !== marca) {
+                mostrar = false;
+            }
+            
+            fila.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', filtrarTabla);
+    document.getElementById('marcaFilter').addEventListener('change', filtrarTabla);
+    document.getElementById('filterBtn').addEventListener('click', filtrarTabla);
+    document.getElementById('resetBtn').addEventListener('click', function() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('marcaFilter').value = '';
+        filtrarTabla();
+    });
+    
+    // Ejecutar filtro inicial
+    filtrarTabla();
+</script>
+</body>
+</html>

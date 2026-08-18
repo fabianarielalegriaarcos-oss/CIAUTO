@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CIAUTO · Marcas por Grupo Comercial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #E8ECF2;
+            color: #1A2533;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(42, 74, 106, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(42, 74, 106, 0.03) 0%, transparent 50%);
+        }
+
+        /* Scrollbar estilo CIAUTO */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #D5DCE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4A6A8A;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2A4A6A;
+        }
+
+        /* =============================================
+           SIDEBAR - Colores CIAUTO
+           ============================================= */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #FFFFFF;
+            border-right: 1px solid #D5DCE6;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .sidebar-header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #E5EAF0;
+            text-align: center;
+            background: #F5F7FA;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo i {
+            font-size: 2rem;
+            color: #2A4A6A;
+        }
+
+        .sidebar-header h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1A2533;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-header .subtitle {
+            font-size: 0.55rem;
+            color: #6A8AAA;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .sidebar-header .subtitle i {
+            color: #4A6A8A;
+            font-size: 0.4rem;
+            margin: 0 4px;
+        }
+
+        .nav-menu {
+            padding: 20px 16px;
+        }
+
+        .nav-section-title {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: #8A9AAA;
+            letter-spacing: 2px;
+            padding: 0 16px;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            color: #4A5A6A;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-weight: 500;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            width: 22px;
+            font-size: 1rem;
+            color: #8A9AAA;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #F0F4F8;
+            color: #1A2533;
+        }
+
+        .nav-link:hover i {
+            color: #2A4A6A;
+        }
+
+        .nav-link.active {
+            background: #E5ECF5;
+            color: #1A2533;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+
+        .nav-link.active i {
+            color: #2A4A6A;
+        }
+
+        .nav-link .badge-side {
+            margin-left: auto;
+            background: #E5ECF5;
+            color: #2A4A6A;
+            padding: 1px 10px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .nav-link.active .badge-side {
+            background: #2A4A6A;
+            color: #FFFFFF;
+        }
+
+        /* =============================================
+           MAIN CONTENT
+           ============================================= */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 28px 36px 40px;
+            background: #F0F4F8;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+            padding: 20px 28px;
+            background: #FFFFFF;
+            border-radius: 20px;
+            border: 1px solid #E5EAF0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .page-title h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1A2533;
+            letter-spacing: -0.5px;
+        }
+
+        .page-title h1 i {
+            color: #2A4A6A;
+            margin-right: 10px;
+        }
+
+        .page-title p {
+            font-size: 0.8rem;
+            color: #6A8AAA;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-title p i {
+            color: #4A6A8A;
+            font-size: 0.6rem;
+        }
+
+        .date-badge {
+            background: #F5F7FA;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2A4A6A;
+            border: 1px solid #E5EAF0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-badge i {
+            font-size: 0.9rem;
+            color: #4A6A8A;
+        }
+
+        /* =============================================
+           TABS DE GRUPOS
+           ============================================= */
+        .grupos-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            background: #FFFFFF;
+            border: 1px solid #D5DCE6;
+            padding: 12px 28px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4A5A6A;
+            cursor: pointer;
+            border-radius: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn i {
+            font-size: 1rem;
+            color: #8A9AAA;
+        }
+
+        .tab-btn:hover {
+            background: #F0F4F8;
+            border-color: #B0C4D8;
+            color: #1A2533;
+        }
+
+        .tab-btn:hover i {
+            color: #2A4A6A;
+        }
+
+        .tab-btn.active {
+            background: #2A4A6A;
+            border-color: #2A4A6A;
+            color: #FFFFFF;
+            box-shadow: 0 4px 15px rgba(42, 74, 106, 0.2);
+        }
+
+        .tab-btn.active i {
+            color: #FFFFFF;
+        }
+
+        .tab-btn .badge-tab {
+            background: rgba(255,255,255,0.15);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            margin-left: 4px;
+        }
+
+        .tab-btn.active .badge-tab {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* =============================================
+           STATS CARDS POR GRUPO
+           ============================================= */
+        .grupo-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card-grupo {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 20px 24px;
+            border-left: 4px solid #2A4A6A;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            border: 1px solid #E5EAF0;
+            transition: all 0.3s;
+        }
+
+        .stat-card-grupo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(42, 74, 106, 0.06);
+        }
+
+        .stat-card-grupo h4 {
+            font-size: 0.7rem;
+            color: #6A8AAA;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-card-grupo h4 i {
+            color: #2A4A6A;
+        }
+
+        .stat-card-grupo .number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1A2533;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .stat-card-grupo .sub-text {
+            font-size: 0.7rem;
+            color: #6A8AAA;
+            margin-top: 4px;
+        }
+
+        /* =============================================
+           ACTION BAR
+           ============================================= */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2A4A6A, #4A6A8A);
+            color: #FFFFFF;
+            padding: 10px 24px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(42, 74, 106, 0.15);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(42, 74, 106, 0.25);
+            background: linear-gradient(135deg, #3A5A7A, #5A7A9A);
+        }
+
+        .btn-secondary {
+            background: #FFFFFF;
+            border: 1px solid #D5DCE6;
+            color: #4A5A6A;
+            padding: 10px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #F5F7FA;
+            border-color: #B0C4D8;
+            color: #1A2533;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary i {
+            color: #4A6A8A;
+        }
+
+        /* =============================================
+           SEARCH INPUT
+           ============================================= */
+        .search-input {
+            background: #FFFFFF;
+            border-radius: 14px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #E5EAF0;
+            min-width: 250px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus-within {
+            border-color: #2A4A6A;
+            box-shadow: 0 0 0 3px rgba(42, 74, 106, 0.08);
+        }
+
+        .search-input i {
+            color: #4A6A8A;
+        }
+
+        .search-input input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.85rem;
+            width: 100%;
+            color: #1A2533;
+        }
+
+        .search-input input::placeholder {
+            color: #8A9AAA;
+        }
+
+        /* =============================================
+           TABLE
+           ============================================= */
+        .table-container {
+            background: #FFFFFF;
+            border-radius: 20px;
+            overflow-x: auto;
+            border: 1px solid #E5EAF0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            padding: 16px 18px;
+            text-align: left;
+            color: #2A4A6A;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #F5F7FA;
+            border-bottom: 2px solid #E5EAF0;
+        }
+
+        .data-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #EEF2F6;
+            color: #2A3A4A;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: #F8FAFC;
+        }
+
+        .badge-codigo {
+            background: #E5ECF5;
+            color: #2A4A6A;
+            font-family: 'Orbitron', monospace;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-vehiculos {
+            background: #E5ECF5;
+            color: #2A4A6A;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-vehiculos i {
+            font-size: 0.7rem;
+        }
+
+        .etiqueta-ejemplo {
+            font-family: 'Orbitron', monospace;
+            background: #F5F7FA;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            color: #2A4A6A;
+            border: 1px solid #E5EAF0;
+            display: inline-block;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 14px;
+            justify-content: flex-start;
+        }
+
+        .action-icons a {
+            color: #8A9AAA;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .action-icons a.edit:hover {
+            color: #2A4A6A;
+            transform: translateY(-2px);
+        }
+
+        .action-icons a.delete:hover {
+            color: #E74C3C;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #B0C4D8;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            color: #6A8AAA;
+            font-size: 0.9rem;
+        }
+
+        /* =============================================
+           FOOTER
+           ============================================= */
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid #E5EAF0;
+            font-size: 0.7rem;
+            color: #8A9AAA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        footer i {
+            color: #4A6A8A;
+        }
+
+        footer .divider {
+            width: 1px;
+            height: 16px;
+            background: #D5DCE6;
+        }
+
+        /* =============================================
+           MODAL DE ELIMINACIÓN
+           ============================================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-container {
+            background: #FFFFFF;
+            border-radius: 24px;
+            max-width: 440px;
+            width: 90%;
+            padding: 32px 36px;
+            text-align: center;
+            animation: zoomIn 0.25s ease-out;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-container .modal-icon {
+            font-size: 3.5rem;
+            color: #E74C3C;
+            margin-bottom: 12px;
+        }
+
+        .modal-container h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.4rem;
+            color: #1A2533;
+            margin-bottom: 8px;
+        }
+
+        .modal-container p {
+            color: #6A8AAA;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .modal-container p strong {
+            color: #1A2533;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+
+        .modal-cancel {
+            background: transparent;
+            border: 1.5px solid #D5DCE6;
+            padding: 10px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4A5A6A;
+            transition: all 0.3s;
+        }
+
+        .modal-cancel:hover {
+            background: #F5F7FA;
+            border-color: #B0C4D8;
+        }
+
+        .modal-confirm {
+            background: #E74C3C;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 14px;
+            color: #FFFFFF;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-confirm:hover {
+            background: #C0392B;
+            transform: translateY(-2px);
+        }
+
+        /* =============================================
+           TOAST
+           ============================================= */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast-message {
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert {
+            padding: 14px 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .alert-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .alert-error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .alert-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .alert-info {
+            background: #2A4A6A;
+            color: white;
+        }
+
+        .close-toast {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: auto;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .close-toast:hover {
+            opacity: 1;
+        }
+
+        /* =============================================
+           RESPONSIVE
+           ============================================= */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1000;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .grupo-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 20px;
+            }
+
+            .page-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .grupos-tabs {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 0.75rem;
+                flex: 1;
+                justify-content: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+                font-size: 0.75rem;
+            }
+
+            .toast-container {
+                left: 16px;
+                right: 16px;
+                max-width: none;
+            }
+
+            .modal-container {
+                padding: 24px;
+                max-width: 95%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grupo-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-card-grupo .number {
+                font-size: 1.4rem;
+            }
+
+            .stat-card-grupo {
+                padding: 16px;
+            }
+
+            .date-badge {
+                font-size: 0.65rem;
+                padding: 6px 14px;
+            }
+        }
+
+        /* =============================================
+           ANIMACIONES
+           ============================================= */
+        @keyframes shimmerLogo {
+            0% { filter: drop-shadow(0 0 5px rgba(42, 74, 106, 0.1)); }
+            50% { filter: drop-shadow(0 0 15px rgba(42, 74, 106, 0.2)); }
+            100% { filter: drop-shadow(0 0 5px rgba(42, 74, 106, 0.1)); }
+        }
+
+        .sidebar-logo i {
+            animation: shimmerLogo 3s ease-in-out infinite;
+        }
+
+        /* Badge industrial */
+        .industrial-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #F0F4F8;
+            border: 1px solid #D5DCE6;
+            border-radius: 40px;
+            padding: 4px 16px 4px 12px;
+            font-size: 0.6rem;
+            color: #4A6A8A;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .industrial-badge i {
+            color: #2A4A6A;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-car-side"></i>
+                <h2>CIAUTO</h2>
+            </div>
+            <div class="subtitle">
+                <i class="fas fa-industry"></i> Parque Industrial Autopartista <i class="fas fa-industry"></i>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section-title">Menú Principal</div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:home' %}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_vehiculos' %}" class="nav-link">
+                    <i class="fas fa-car"></i> Vehículos
+                    <span class="badge-side" id="vehiculosBadge">12</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_agencias' %}" class="nav-link">
+                    <i class="fas fa-building"></i> Agencias
+                    <span class="badge-side">4</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_marcas' %}" class="nav-link active">
+                    <i class="fas fa-trademark"></i> Marcas
+                    <span class="badge-side" id="marcasBadge">14</span>
+                </a>
+            </div>
+            <div class="nav-section-title">Gestión</div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:info_diaria_dashboard' %}" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Info Diaria
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:importar_vehiculos' %}" class="nav-link">
+                    <i class="fas fa-upload"></i> Importar
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:exportar_excel' %}" class="nav-link">
+                    <i class="fas fa-file-export"></i> Exportar
+                </a>
+            </div>
+            <div class="nav-section-title">Sistema</div>
+            <div class="nav-item">
+                <a href="/admin/" class="nav-link">
+                    <i class="fas fa-user-shield"></i> Administración
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h1><i class="fas fa-layer-group"></i> Marcas por Grupo Comercial</h1>
+                <p>
+                    <i class="fas fa-tag"></i> Visualización agrupada
+                    <span class="industrial-badge">
+                        <i class="fas fa-industry"></i> Parque Industrial Autopartista
+                    </span>
+                </p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+                <span style="width:1px;height:20px;background:#D5DCE6;"></span>
+                <i class="fas fa-clock"></i>
+                <span id="currentTime"></span>
+            </div>
+        </div>
+
+        <!-- TABS DE GRUPOS -->
+        <div class="grupos-tabs" id="gruposTabs"></div>
+
+        <!-- STATS DEL GRUPO -->
+        <div class="grupo-stats" id="grupoStats"></div>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-primary" id="newMarcaBtn">
+                    <i class="fas fa-plus-circle"></i> Nueva Marca
+                </button>
+                <button class="btn-secondary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> Actualizar
+                </button>
+                <a href="{% url 'vehiculos:crear_marca' %}" class="btn-secondary">
+                    <i class="fas fa-trademark"></i> Crear Marca (Form)
+                </a>
+            </div>
+            <div class="search-input">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar marca, código o agencia...">
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>MARCA</th>
+                        <th>CÓDIGO</th>
+                        <th>AGENCIA</th>
+                        <th>VEHÍCULOS</th>
+                        <th>ETIQUETA EJEMPLO</th>
+                        <th style="text-align:center;">ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <i class="fas fa-tag"></i> Sistema de etiquetado automático
+            <span class="divider"></span>
+            <i class="fas fa-shield-alt"></i> Datos seguros
+            <span class="divider"></span>
+            <span style="color:#6A8AAA;">CIAUTO · Parque Industrial Autopartista</span>
+        </footer>
+    </main>
+</div>
+
+<!-- MODAL DE ELIMINACIÓN -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3>Eliminar Marca</h3>
+        <p id="deleteWarningText">¿Estás seguro de eliminar esta marca?</p>
+        <div class="modal-buttons">
+            <button class="modal-cancel" id="cancelDeleteBtn">Cancelar</button>
+            <button class="modal-confirm" id="confirmDeleteBtn">
+                <i class="fas fa-trash-alt"></i> Eliminar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // 1. RELOJ EN VIVO
+        // ============================================================
+        function updateClock() {
+            const now = new Date();
+            const dateEl = document.getElementById('currentDate');
+            const timeEl = document.getElementById('currentTime');
+            if (dateEl) {
+                dateEl.textContent = now.toLocaleDateString('es-EC', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleTimeString('es-EC', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ============================================================
+        // 2. TOAST NOTIFICATIONS
+        // ============================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            
+            let icon = '';
+            switch(type) {
+                case 'success': icon = '<i class="fas fa-check-circle"></i>'; break;
+                case 'error': icon = '<i class="fas fa-times-circle"></i>'; break;
+                case 'warning': icon = '<i class="fas fa-exclamation-triangle"></i>'; break;
+                default: icon = '<i class="fas fa-info-circle"></i>';
+            }
+            
+            toast.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${icon}
+                    <span style="flex: 1;">${message}</span>
+                    <button class="close-toast" onclick="this.closest('.toast-message').remove()">&times;</button>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast && toast.parentElement) {
+                    toast.remove();
+                }
+            }, 4000);
+        }
+
+        // ============================================================
+        // 3. DATOS DE GRUPOS COMERCIALES
+        // ============================================================
+        const gruposData = {
+            "AMBACAR": {
+                id: "AMBACAR",
+                nombre: "AMBACAR",
+                icono: "fa-star",
+                color: "#2A4A6A",
+                marcas: [
+                    { id: 1, nombre: "Toyota", codigo: "TYO", agencia: "AutoPrime Centro", vehiculos: 12, etiquetaBase: "AMB-TYO" },
+                    { id: 2, nombre: "Honda", codigo: "HND", agencia: "AutoPrime Centro", vehiculos: 8, etiquetaBase: "AMB-HND" },
+                    { id: 3, nombre: "Mazda", codigo: "MZD", agencia: "AutoPrime Norte", vehiculos: 5, etiquetaBase: "AMB-MZD" },
+                    { id: 4, nombre: "Nissan", codigo: "NIS", agencia: "AutoPrime Centro", vehiculos: 7, etiquetaBase: "AMB-NIS" },
+                    { id: 5, nombre: "Suzuki", codigo: "SUZ", agencia: "AutoPrime Sur", vehiculos: 3, etiquetaBase: "AMB-SUZ" }
+                ]
+            },
+            "AUTOMEKANO": {
+                id: "AUTOMEKANO",
+                nombre: "AUTOMEKANO",
+                icono: "fa-cogs",
+                color: "#4A6A8A",
+                marcas: [
+                    { id: 6, nombre: "Chevrolet", codigo: "CHV", agencia: "Mekano Motors", vehiculos: 15, etiquetaBase: "MKN-CHV" },
+                    { id: 7, nombre: "Ford", codigo: "FRD", agencia: "Mekano Motors", vehiculos: 9, etiquetaBase: "MKN-FRD" },
+                    { id: 8, nombre: "Volkswagen", codigo: "VW", agencia: "Mekano Sur", vehiculos: 6, etiquetaBase: "MKN-VW" },
+                    { id: 9, nombre: "Renault", codigo: "REN", agencia: "Mekano Motors", vehiculos: 4, etiquetaBase: "MKN-REN" },
+                    { id: 10, nombre: "Peugeot", codigo: "PEU", agencia: "Mekano Centro", vehiculos: 3, etiquetaBase: "MKN-PEU" }
+                ]
+            },
+            "OTROS_GRUPOS": {
+                id: "OTROS_GRUPOS",
+                nombre: "OTROS GRUPOS",
+                icono: "fa-building",
+                color: "#6A8AAA",
+                marcas: [
+                    { id: 11, nombre: "BMW", codigo: "BMW", agencia: "Premium Auto", vehiculos: 3, etiquetaBase: "PRM-BMW" },
+                    { id: 12, nombre: "Mercedes-Benz", codigo: "MBZ", agencia: "Premium Auto", vehiculos: 2, etiquetaBase: "PRM-MBZ" },
+                    { id: 13, nombre: "Audi", codigo: "AUD", agencia: "Luxury Cars", vehiculos: 4, etiquetaBase: "LUX-AUD" },
+                    { id: 14, nombre: "Volvo", codigo: "VOL", agencia: "Luxury Cars", vehiculos: 2, etiquetaBase: "LUX-VOL" }
+                ]
+            }
+        };
+
+        let grupoActivo = "AMBACAR";
+        let marcaAEliminar = null;
+        let nextId = 15;
+
+        // ============================================================
+        // 4. FUNCIONES DE RENDERIZADO
+        // ============================================================
+        function renderTabs() {
+            const container = document.getElementById('gruposTabs');
+            container.innerHTML = '';
+            
+            Object.keys(gruposData).forEach(key => {
+                const grupo = gruposData[key];
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${grupoActivo === key ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <i class="fas ${grupo.icono}"></i> 
+                    ${grupo.nombre}
+                    <span class="badge-tab">${grupo.marcas.length}</span>
+                `;
+                btn.onclick = () => {
+                    grupoActivo = key;
+                    renderTabs();
+                    renderStats();
+                    renderTabla(document.getElementById('searchInput').value);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStats() {
+            const grupo = gruposData[grupoActivo];
+            const totalMarcas = grupo.marcas.length;
+            const totalVehiculos = grupo.marcas.reduce((sum, m) => sum + m.vehiculos, 0);
+            const agenciasUnicas = new Set(grupo.marcas.map(m => m.agencia)).size;
+            
+            document.getElementById('grupoStats').innerHTML = `
+                <div class="stat-card-grupo">
+                    <h4><i class="fas fa-trademark"></i> MARCAS</h4>
+                    <div class="number">${totalMarcas}</div>
+                </div>
+                <div class="stat-card-grupo">
+                    <h4><i class="fas fa-car"></i> VEHÍCULOS</h4>
+                    <div class="number">${totalVehiculos}</div>
+                </div>
+                <div class="stat-card-grupo">
+                    <h4><i class="fas fa-building"></i> AGENCIAS</h4>
+                    <div class="number">${agenciasUnicas}</div>
+                </div>
+                <div class="stat-card-grupo">
+                    <h4><i class="fas fa-tag"></i> GRUPO</h4>
+                    <div class="number" style="font-size:1.2rem; color:${grupo.color};">${grupo.nombre}</div>
+                </div>
+            `;
+        }
+
+        function renderTabla(filtro = "") {
+            const grupo = gruposData[grupoActivo];
+            const tbody = document.getElementById('tableBody');
+            
+            let marcasFiltradas = grupo.marcas.filter(m => 
+                m.nombre.toLowerCase().includes(filtro.toLowerCase()) ||
+                m.codigo.toLowerCase().includes(filtro.toLowerCase()) ||
+                m.agencia.toLowerCase().includes(filtro.toLowerCase())
+            );
+            
+            if(marcasFiltradas.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <p>No se encontraron marcas en este grupo</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = marcasFiltradas.map(m => `
+                <tr>
+                    <td><strong><i class="fas fa-tag" style="color:#2A4A6A; margin-right:8px;"></i> ${escapeHtml(m.nombre)}</strong></td>
+                    <td><span class="badge-codigo">${escapeHtml(m.codigo)}</span></td>
+                    <td><i class="fas fa-building" style="color:#8A9AAA; margin-right:6px;"></i> ${escapeHtml(m.agencia)}</td>
+                    <td><span class="badge-vehiculos"><i class="fas fa-car"></i> ${m.vehiculos}</span></td>
+                    <td><span class="etiqueta-ejemplo">${m.etiquetaBase}-000001</span></td>
+                    <td style="text-align:center;">
+                        <div class="action-icons" style="justify-content:center;">
+                            <a class="edit" data-id="${m.id}" title="Editar"><i class="fas fa-edit"></i></a>
+                            <a class="delete" data-id="${m.id}" title="Eliminar"><i class="fas fa-trash-alt"></i></a>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Eventos de edición y eliminación
+            document.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', () => editarMarca(parseInt(btn.dataset.id)));
+            });
+            document.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', () => abrirModalEliminar(parseInt(btn.dataset.id)));
+            });
+        }
+
+        // ============================================================
+        // 5. FUNCIONES DE CRUD
+        // ============================================================
+        function editarMarca(id) {
+            const grupo = gruposData[grupoActivo];
+            const marca = grupo.marcas.find(m => m.id === id);
+            if(marca) {
+                const nuevoNombre = prompt("✏️ Editar nombre de la marca:", marca.nombre);
+                if(nuevoNombre && nuevoNombre.trim() !== "") {
+                    marca.nombre = nuevoNombre.trim();
+                    const nuevoCodigo = prompt("📝 Editar código (3-5 letras mayúsculas):", marca.codigo);
+                    if(nuevoCodigo && nuevoCodigo.trim() !== "") {
+                        marca.codigo = nuevoCodigo.trim().toUpperCase();
+                        const prefix = grupoActivo === "AMBACAR" ? "AMB" : 
+                                      grupoActivo === "AUTOMEKANO" ? "MKN" : 
+                                      grupoActivo === "OTROS_GRUPOS" ? "GRP" : "GEN";
+                        marca.etiquetaBase = `${prefix}-${marca.codigo}`;
+                    }
+                    renderStats();
+                    renderTabla(document.getElementById('searchInput').value);
+                    showToast("✅ Marca actualizada correctamente", "success");
+                }
+            }
+        }
+
+        function abrirModalEliminar(id) {
+            const grupo = gruposData[grupoActivo];
+            const marca = grupo.marcas.find(m => m.id === id);
+            if(marca) {
+                marcaAEliminar = { grupoId: grupoActivo, marcaId: id, nombre: marca.nombre, vehiculos: marca.vehiculos };
+                document.getElementById('deleteWarningText').innerHTML = `
+                    ¿Eliminar la marca <strong>${marca.nombre}</strong>?<br>
+                    También se eliminarán sus <strong>${marca.vehiculos} vehículos</strong> asociados.
+                `;
+                document.getElementById('deleteModal').style.display = 'flex';
+            }
+        }
+
+        function confirmarEliminar() {
+            if(marcaAEliminar) {
+                const grupo = gruposData[marcaAEliminar.grupoId];
+                const index = grupo.marcas.findIndex(m => m.id === marcaAEliminar.marcaId);
+                if(index !== -1) {
+                    grupo.marcas.splice(index, 1);
+                    showToast(`✅ Marca "${marcaAEliminar.nombre}" eliminada`, "success");
+                    // Actualizar badge de marcas
+                    const totalMarcas = Object.values(gruposData).reduce((sum, g) => sum + g.marcas.length, 0);
+                    document.getElementById('marcasBadge').textContent = totalMarcas;
+                    renderTabs();
+                    renderStats();
+                    renderTabla(document.getElementById('searchInput').value);
+                }
+                cerrarModal();
+                marcaAEliminar = null;
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function nuevaMarca() {
+            const nombre = prompt("🏷️ Ingrese el nombre de la nueva marca:", "");
+            if(!nombre || nombre.trim() === "") return;
+            
+            const codigo = prompt("🔤 Ingrese el código (3-5 letras mayúsculas):", nombre.substring(0,3).toUpperCase());
+            if(!codigo || codigo.trim() === "") return;
+            
+            const agencia = prompt("🏢 Ingrese el nombre de la agencia:", "AutoPrime Centro");
+            if(!agencia || agencia.trim() === "") return;
+            
+            const vehiculos = parseInt(prompt("🚗 Cantidad de vehículos:", "0")) || 0;
+            
+            const grupo = gruposData[grupoActivo];
+            const prefix = grupoActivo === "AMBACAR" ? "AMB" : 
+                          grupoActivo === "AUTOMEKANO" ? "MKN" : 
+                          grupoActivo === "OTROS_GRUPOS" ? "GRP" : "GEN";
+            
+            const nuevaMarca = {
+                id: nextId++,
+                nombre: nombre.trim(),
+                codigo: codigo.trim().toUpperCase(),
+                agencia: agencia.trim(),
+                vehiculos: vehiculos,
+                etiquetaBase: `${prefix}-${codigo.trim().toUpperCase()}`
+            };
+            
+            grupo.marcas.push(nuevaMarca);
+            
+            // Actualizar badge de marcas
+            const totalMarcas = Object.values(gruposData).reduce((sum, g) => sum + g.marcas.length, 0);
+            document.getElementById('marcasBadge').textContent = totalMarcas;
+            
+            renderTabs();
+            renderStats();
+            renderTabla(document.getElementById('searchInput').value);
+            showToast(`✅ Marca "${nuevaMarca.nombre}" creada en ${grupoActivo}`, "success");
+        }
+
+        function escapeHtml(str) {
+            if(!str) return '';
+            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+
+        // ============================================================
+        // 6. EVENT LISTENERS
+        // ============================================================
+        document.getElementById('newMarcaBtn')?.addEventListener('click', nuevaMarca);
+        document.getElementById('refreshBtn')?.addEventListener('click', () => {
+            renderTabla(document.getElementById('searchInput').value);
+            showToast("🔄 Datos actualizados", "info");
+        });
+        document.getElementById('cancelDeleteBtn')?.addEventListener('click', cerrarModal);
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', confirmarEliminar);
+        document.getElementById('searchInput')?.addEventListener('input', (e) => renderTabla(e.target.value));
+        
+        window.addEventListener('click', (e) => {
+            if(e.target === document.getElementById('deleteModal')) {
+                cerrarModal();
+            }
+        });
+
+        // ============================================================
+        // 7. TOGGLE SIDEBAR EN MÓVIL
+        // ============================================================
+        const sidebar = document.getElementById('sidebar');
+        const mobileToggle = document.createElement('button');
+        mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        mobileToggle.style.cssText = `
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background: #FFFFFF;
+            border: 1px solid #D5DCE6;
+            color: #2A4A6A;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        `;
+
+        document.body.prepend(mobileToggle);
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+
+        const mediaQuery = window.matchMedia('(max-width: 768px)');
+        mediaQuery.addEventListener('change', (e) => {
+            if (e.matches) {
+                mobileToggle.style.display = 'block';
+            } else {
+                mobileToggle.style.display = 'none';
+                sidebar.classList.remove('open');
+            }
+        });
+        if (mediaQuery.matches) {
+            mobileToggle.style.display = 'block';
+        }
+
+        // ============================================================
+        // 8. INICIALIZACIÓN
+        // ============================================================
+        const totalMarcas = Object.values(gruposData).reduce((sum, g) => sum + g.marcas.length, 0);
+        document.getElementById('marcasBadge').textContent = totalMarcas;
+        
+        renderTabs();
+        renderStats();
+        renderTabla();
+
+        console.log('🏭 CIAUTO · Marcas por Grupo Comercial');
+        console.log('🔗 URLs de Django configuradas correctamente');
+        console.log('📋 Grupos: AMBACAR, AUTOMEKANO, OTROS_GRUPOS');
+    })();
+</script>
+</body>
+</html>

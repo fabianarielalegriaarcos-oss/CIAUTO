@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CIAUTO · Inventario | Parque Industrial Autopartista</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #E8ECF2;
+            color: #1A2533;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(80, 100, 120, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(80, 100, 120, 0.03) 0%, transparent 50%);
+        }
+
+        /* Scrollbar estilo CIAUTO */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #D5DCE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4A6A8A;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2A4A6A;
+        }
+
+        /* =============================================
+           SIDEBAR - Colores CIAUTO (Blanco/Gris/Azul acero)
+           ============================================= */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #FFFFFF;
+            border-right: 1px solid #D5DCE6;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .sidebar-header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #E5EAF0;
+            text-align: center;
+            background: #F5F7FA;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo i {
+            font-size: 2rem;
+            color: #2A4A6A;
+        }
+
+        .sidebar-header h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1A2533;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-header h2 span {
+            color: #4A6A8A;
+        }
+
+        .sidebar-header .subtitle {
+            font-size: 0.55rem;
+            color: #6A8AAA;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .sidebar-header .subtitle i {
+            color: #4A6A8A;
+            font-size: 0.4rem;
+            margin: 0 4px;
+        }
+
+        .nav-menu {
+            padding: 20px 16px;
+        }
+
+        .nav-section-title {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: #8A9AAA;
+            letter-spacing: 2px;
+            padding: 0 16px;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            color: #4A5A6A;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-weight: 500;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            width: 22px;
+            font-size: 1rem;
+            color: #8A9AAA;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #F0F4F8;
+            color: #1A2533;
+        }
+
+        .nav-link:hover i {
+            color: #2A4A6A;
+        }
+
+        .nav-link.active {
+            background: #E5ECF5;
+            color: #1A2533;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+
+        .nav-link.active i {
+            color: #2A4A6A;
+        }
+
+        .nav-link .badge-side {
+            margin-left: auto;
+            background: #E5ECF5;
+            color: #2A4A6A;
+            padding: 1px 10px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .nav-link.active .badge-side {
+            background: #2A4A6A;
+            color: #FFFFFF;
+        }
+
+        /* =============================================
+           MAIN CONTENT
+           ============================================= */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 28px 36px 40px;
+            background: #F0F4F8;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+            padding: 20px 28px;
+            background: #FFFFFF;
+            border-radius: 20px;
+            border: 1px solid #E5EAF0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .page-title h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1A2533;
+            letter-spacing: -0.5px;
+        }
+
+        .page-title h1 i {
+            color: #2A4A6A;
+            margin-right: 10px;
+        }
+
+        .page-title p {
+            font-size: 0.8rem;
+            color: #6A8AAA;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-title p i {
+            color: #4A6A8A;
+            font-size: 0.6rem;
+        }
+
+        .date-badge {
+            background: #F5F7FA;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2A4A6A;
+            border: 1px solid #E5EAF0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-badge i {
+            font-size: 0.9rem;
+            color: #4A6A8A;
+        }
+
+        /* =============================================
+           STATS CARDS
+           ============================================= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 22px 24px;
+            border: 1px solid #E5EAF0;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2A4A6A, #4A6A8A);
+            opacity: 0.5;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: #B0C4D8;
+            box-shadow: 0 12px 30px rgba(42, 74, 106, 0.08);
+        }
+
+        .stat-card .stat-icon-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: #F0F4F8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #2A4A6A;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover .stat-icon {
+            background: #E5ECF5;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1A2533;
+            letter-spacing: 1px;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #6A8AAA;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        /* =============================================
+           ACTION BUTTONS
+           ============================================= */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2A4A6A, #4A6A8A);
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(42, 74, 106, 0.15);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(42, 74, 106, 0.25);
+            background: linear-gradient(135deg, #3A5A7A, #5A7A9A);
+        }
+
+        .btn-secondary {
+            background: #FFFFFF;
+            border: 1px solid #D5DCE6;
+            color: #4A5A6A;
+            padding: 12px 24px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: #F5F7FA;
+            border-color: #B0C4D8;
+            color: #1A2533;
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary i {
+            color: #4A6A8A;
+        }
+
+        /* =============================================
+           FILTERS BAR
+           ============================================= */
+        .filters-bar {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            border: 1px solid #E5EAF0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: #4A6A8A;
+            margin-bottom: 6px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 16px;
+            background: #F5F7FA;
+            border: 1px solid #E5EAF0;
+            border-radius: 14px;
+            color: #1A2533;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .filter-group input::placeholder {
+            color: #8A9AAA;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #4A6A8A;
+            box-shadow: 0 0 0 3px rgba(42, 74, 106, 0.08);
+            background: #FFFFFF;
+        }
+
+        .filter-group select option {
+            background: #FFFFFF;
+            color: #1A2533;
+        }
+
+        .btn-filter {
+            background: #2A4A6A;
+            color: #FFFFFF;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-filter:hover {
+            background: #4A6A8A;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #F5F7FA;
+            border: 1px solid #E5EAF0;
+            color: #6A8AAA;
+            padding: 10px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            background: #E5ECF5;
+            border-color: #B0C4D8;
+            color: #1A2533;
+        }
+
+        /* =============================================
+           TABLE
+           ============================================= */
+        .table-container {
+            background: #FFFFFF;
+            border-radius: 20px;
+            overflow-x: auto;
+            border: 1px solid #E5EAF0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 16px 18px;
+            text-align: left;
+            border-bottom: 1px solid #EEF2F6;
+        }
+
+        .data-table th {
+            color: #2A4A6A;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: #F5F7FA;
+        }
+
+        .data-table tr {
+            transition: all 0.2s;
+        }
+
+        .data-table tr:hover {
+            background: #F8FAFC;
+        }
+
+        .data-table td {
+            color: #2A3A4A;
+        }
+
+        .badge-etiqueta {
+            background: #E5ECF5;
+            color: #2A4A6A;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #D5DCE6;
+        }
+
+        .badge-etiqueta i {
+            font-size: 0.6rem;
+        }
+
+        .color-indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 2px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .action-icons a {
+            color: #8A9AAA;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .action-icons a:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-icons a.view:hover {
+            color: #2A4A6A;
+        }
+
+        .action-icons a.edit:hover {
+            color: #4CAF50;
+        }
+
+        .action-icons a.delete:hover {
+            color: #E74C3C;
+        }
+
+        /* =============================================
+           PAGINATION
+           ============================================= */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1px solid #E5EAF0;
+            text-decoration: none;
+            color: #4A5A6A;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .pagination a:hover {
+            background: #E5ECF5;
+            border-color: #B0C4D8;
+            color: #1A2533;
+        }
+
+        .pagination .current {
+            background: #2A4A6A;
+            color: #FFFFFF;
+            border-color: #2A4A6A;
+        }
+
+        .pagination .disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* =============================================
+           FOOTER
+           ============================================= */
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid #E5EAF0;
+            font-size: 0.7rem;
+            color: #8A9AAA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        footer i {
+            color: #4A6A8A;
+        }
+
+        footer .divider {
+            width: 1px;
+            height: 16px;
+            background: #D5DCE6;
+        }
+
+        /* =============================================
+           BADGE INDUSTRIAL - Parque Industrial Autopartista
+           ============================================= */
+        .industrial-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #F0F4F8;
+            border: 1px solid #D5DCE6;
+            border-radius: 40px;
+            padding: 4px 16px 4px 12px;
+            font-size: 0.6rem;
+            color: #4A6A8A;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .industrial-badge i {
+            color: #2A4A6A;
+            font-size: 0.7rem;
+        }
+
+        /* =============================================
+           RESPONSIVE
+           ============================================= */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1000;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 20px;
+            }
+
+            .page-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                min-width: 100%;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+                font-size: 0.75rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn-primary,
+            .action-buttons .btn-secondary {
+                justify-content: center;
+            }
+
+            .pagination a,
+            .pagination span {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-card .stat-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
+
+        /* =============================================
+           ANIMACIONES
+           ============================================= */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #E5ECF5;
+            color: #2A4A6A;
+        }
+
+        .status-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2A4A6A;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes shimmerLogo {
+            0% { filter: drop-shadow(0 0 5px rgba(42, 74, 106, 0.1)); }
+            50% { filter: drop-shadow(0 0 15px rgba(42, 74, 106, 0.2)); }
+            100% { filter: drop-shadow(0 0 5px rgba(42, 74, 106, 0.1)); }
+        }
+
+        .sidebar-logo i {
+            animation: shimmerLogo 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- SIDEBAR - Colores CIAUTO -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-car-side"></i>
+                <h2>CIAUTO</h2>
+            </div>
+            <div class="subtitle">
+                <i class="fas fa-industry"></i> Parque Industrial Autopartista <i class="fas fa-industry"></i>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section-title">Menú Principal</div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:home' %}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_vehiculos' %}" class="nav-link active">
+                    <i class="fas fa-car"></i> Vehículos
+                    <span class="badge-side" id="totalBadge">12</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_agencias' %}" class="nav-link">
+                    <i class="fas fa-building"></i> Agencias
+                    <span class="badge-side">4</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:lista_marcas' %}" class="nav-link">
+                    <i class="fas fa-trademark"></i> Marcas
+                    <span class="badge-side">6</span>
+                </a>
+            </div>
+            <div class="nav-section-title">Gestión</div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:info_diaria_dashboard' %}" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Info Diaria
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:importar_vehiculos' %}" class="nav-link">
+                    <i class="fas fa-upload"></i> Importar
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'vehiculos:exportar_excel' %}" class="nav-link">
+                    <i class="fas fa-file-export"></i> Exportar
+                </a>
+            </div>
+            <div class="nav-section-title">Sistema</div>
+            <div class="nav-item">
+                <a href="/admin/" class="nav-link">
+                    <i class="fas fa-user-shield"></i> Administración
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h1><i class="fas fa-car-side"></i> Inventario de Vehículos</h1>
+                <p>
+                    <i class="fas fa-tag"></i> Gestión completa de la flota
+                    <span class="industrial-badge">
+                        <i class="fas fa-industry"></i> Parque Industrial Autopartista
+                    </span>
+                </p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+                <span style="width:1px;height:20px;background:#D5DCE6;"></span>
+                <i class="fas fa-clock"></i>
+                <span id="currentTime"></span>
+            </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon-wrap">
+                    <div class="stat-icon"><i class="fas fa-car"></i></div>
+                </div>
+                <div class="stat-value" id="totalVehiculosCount">12</div>
+                <div class="stat-label">Total Vehículos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrap">
+                    <div class="stat-icon"><i class="fas fa-trademark"></i></div>
+                </div>
+                <div class="stat-value" id="totalMarcasCount">6</div>
+                <div class="stat-label">Marcas Disponibles</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrap">
+                    <div class="stat-icon"><i class="fas fa-building"></i></div>
+                </div>
+                <div class="stat-value" id="totalAgenciasCount">4</div>
+                <div class="stat-label">Agencias</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrap">
+                    <div class="stat-icon"><i class="fas fa-tag"></i></div>
+                </div>
+                <div class="stat-value" style="font-size:1.2rem;">A-M-######</div>
+                <div class="stat-label">Formato Etiqueta</div>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS con URLs correctas -->
+        <div class="action-buttons">
+            <a href="{% url 'vehiculos:crear_vehiculo' %}" class="btn-primary">
+                <i class="fas fa-plus-circle"></i> Nuevo Vehículo
+            </a>
+            <a href="{% url 'vehiculos:importar_vehiculos' %}" class="btn-secondary">
+                <i class="fas fa-file-import"></i> Importar CSV
+            </a>
+            <a href="{% url 'vehiculos:exportar_excel' %}" class="btn-secondary">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </a>
+            <a href="/admin/" class="btn-secondary">
+                <i class="fas fa-user-shield"></i> Administración
+            </a>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Buscar</label>
+                <input type="text" id="searchInput" placeholder="VIN, modelo, etiqueta...">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-trademark"></i> Marca</label>
+                <select id="marcaFilter">
+                    <option value="">Todas las marcas</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-palette"></i> Color</label>
+                <select id="colorFilter">
+                    <option value="">Todos los colores</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-calendar"></i> Año</label>
+                <select id="yearFilter">
+                    <option value="">Todos los años</option>
+                </select>
+            </div>
+            <button class="btn-filter" id="filtrarBtn"><i class="fas fa-filter"></i> Filtrar</button>
+            <button class="btn-reset" id="resetFiltrosBtn"><i class="fas fa-undo-alt"></i> Limpiar</button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-container">
+            <table class="data-table" id="vehiculosTable">
+                <thead>
+                    <tr>
+                        <th>Etiqueta</th>
+                        <th>Marca</th>
+                        <th>VIN</th>
+                        <th>Modelo</th>
+                        <th>Motor</th>
+                        <th>Color</th>
+                        <th>Año</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Datos dinámicos -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination" id="paginationContainer"></div>
+
+        <!-- FOOTER -->
+        <footer>
+            <i class="fas fa-tag"></i> Sistema de etiquetado automático
+            <span class="divider"></span>
+            <i class="fas fa-shield-alt"></i> Datos seguros
+            <span class="divider"></span>
+            <i class="fas fa-sync-alt"></i> Actualización en tiempo real
+            <span class="divider"></span>
+            <span style="color:#6A8AAA;">CIAUTO · Parque Industrial Autopartista</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // 1. RELOJ EN VIVO
+        // ============================================================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-EC', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-EC', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ============================================================
+        // 2. DATOS DE EJEMPLO
+        // ============================================================
+        let vehiculosData = [
+            { id: 1, etiqueta: 'N-T-100001', marca_nombre: 'Toyota', vin: 'JT2BF22K6X0123456', modelo: 'Corolla', motor: '2.0L 4Cil', color: 'Blanco', anio: 2023, agencia_id: 1 },
+            { id: 2, etiqueta: 'S-H-204578', marca_nombre: 'Honda', vin: '1HGCG165XTA012345', modelo: 'Civic', motor: '1.5T', color: 'Azul', anio: 2024, agencia_id: 2 },
+            { id: 3, etiqueta: 'C-F-309812', marca_nombre: 'Ford', vin: '1FAFP404XWF123456', modelo: 'Mustang', motor: '5.0L V8', color: 'Rojo', anio: 2022, agencia_id: 3 },
+            { id: 4, etiqueta: 'N-C-451239', marca_nombre: 'Chevrolet', vin: '2G1WB5E35C1234567', modelo: 'Camaro', motor: '3.6L', color: 'Negro', anio: 2023, agencia_id: 1 },
+            { id: 5, etiqueta: 'E-N-672341', marca_nombre: 'Nissan', vin: '3N1AB7APXHY123456', modelo: 'Sentra', motor: '2.0L', color: 'Plata', anio: 2021, agencia_id: 4 },
+            { id: 6, etiqueta: 'C-B-894563', marca_nombre: 'BMW', vin: 'WBA3A5C50CF123456', modelo: 'Serie 3', motor: '2.0T', color: 'Azul', anio: 2024, agencia_id: 3 },
+            { id: 7, etiqueta: 'S-T-990124', marca_nombre: 'Toyota', vin: '5TDZK3DCXGS123456', modelo: 'RAV4', motor: '2.5L', color: 'Gris', anio: 2022, agencia_id: 2 },
+            { id: 8, etiqueta: 'N-H-567890', marca_nombre: 'Honda', vin: '2HGFC2F5XKH123456', modelo: 'Accord', motor: '1.5T', color: 'Blanco', anio: 2023, agencia_id: 1 },
+            { id: 9, etiqueta: 'E-F-443211', marca_nombre: 'Ford', vin: '1FTEW1EP3KFB12345', modelo: 'F-150', motor: '3.5L EcoBoost', color: 'Azul', anio: 2021, agencia_id: 4 },
+            { id: 10, etiqueta: 'C-C-778899', marca_nombre: 'Chevrolet', vin: '1G1ZD5ST0KF123456', modelo: 'Equinox', motor: '1.5T', color: 'Rojo', anio: 2024, agencia_id: 3 },
+            { id: 11, etiqueta: 'S-N-345678', marca_nombre: 'Nissan', vin: 'JN8AS5MVXGW123456', modelo: 'Rogue', motor: '2.5L', color: 'Negro', anio: 2022, agencia_id: 2 },
+            { id: 12, etiqueta: 'N-B-667788', marca_nombre: 'BMW', vin: 'WBA8E9C55J1234567', modelo: 'X5', motor: '3.0L', color: 'Blanco', anio: 2023, agencia_id: 1 }
+        ];
+
+        // ============================================================
+        // 3. FUNCIONES DE RENDERIZADO
+        // ============================================================
+        let currentPage = 1;
+        const rowsPerPage = 8;
+        let filteredVehiculos = [...vehiculosData];
+
+        function actualizarStats() {
+            document.getElementById('totalVehiculosCount').textContent = vehiculosData.length;
+            document.getElementById('totalBadge').textContent = vehiculosData.length;
+            const marcasUnicas = new Set(vehiculosData.map(v => v.marca_nombre));
+            document.getElementById('totalMarcasCount').textContent = marcasUnicas.size;
+            const agenciasUnicas = new Set(vehiculosData.map(v => v.agencia_id));
+            document.getElementById('totalAgenciasCount').textContent = agenciasUnicas.size;
+        }
+
+        function cargarFiltrosDinamicos() {
+            const marcasSet = new Set();
+            const coloresSet = new Set();
+            const aniosSet = new Set();
+            vehiculosData.forEach(v => {
+                if (v.marca_nombre) marcasSet.add(v.marca_nombre);
+                if (v.color) coloresSet.add(v.color);
+                if (v.anio) aniosSet.add(v.anio);
+            });
+
+            const marcaSelect = document.getElementById('marcaFilter');
+            marcaSelect.innerHTML = '<option value="">Todas las marcas</option>';
+            Array.from(marcasSet).sort().forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                marcaSelect.appendChild(opt);
+            });
+
+            const colorSelect = document.getElementById('colorFilter');
+            colorSelect.innerHTML = '<option value="">Todos los colores</option>';
+            Array.from(coloresSet).sort().forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                colorSelect.appendChild(opt);
+            });
+
+            const yearSelect = document.getElementById('yearFilter');
+            yearSelect.innerHTML = '<option value="">Todos los años</option>';
+            Array.from(aniosSet).sort((a, b) => b - a).forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            });
+        }
+
+        function getColorStyle(color) {
+            const map = {
+                'Blanco': '#F5F5F5',
+                'Negro': '#222222',
+                'Rojo': '#E63946',
+                'Azul': '#2A4A6A',
+                'Plata': '#C0C0C0',
+                'Gris': '#8A9AAA',
+                'Dorado': '#D4AF37',
+                'Verde': '#2E7D32'
+            };
+            return map[color] || '#8A9AAA';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            const pageData = filteredVehiculos.slice(start, end);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:60px 20px;">
+                            <i class="fas fa-car-side" style="font-size:3rem; color:#B0C4D8;"></i>
+                            <p style="margin-top:16px; color:#6A8AAA; font-size:0.9rem;">No hay vehículos con esos filtros</p>
+                            <button class="btn-reset" style="margin-top:12px; display:inline-flex;" onclick="document.getElementById('resetFiltrosBtn').click()">
+                                <i class="fas fa-undo-alt"></i> Limpiar filtros
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('paginationContainer').innerHTML = '';
+                return;
+            }
+
+            pageData.forEach(v => {
+                const colorStyle = getColorStyle(v.color);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="badge-etiqueta"><i class="fas fa-tag"></i> ${v.etiqueta}</span></td>
+                    <td><strong style="color:#2A4A6A;">${v.marca_nombre}</strong></td>
+                    <td><code style="font-size:0.7rem; color:#6A8AAA;">${v.vin}</code></td>
+                    <td>${v.modelo}</td>
+                    <td style="font-size:0.8rem;">${v.motor}</td>
+                    <td>
+                        <span class="color-indicator" style="background:${colorStyle};"></span>
+                        ${v.color}
+                    </td>
+                    <td style="font-family:'Orbitron',monospace; font-size:0.8rem;">${v.anio}</td>
+                    <td class="action-icons">
+                        <a href="{% url 'vehiculos:detalle_vehiculo' 0 %}".replace('0', v.id) class="view" title="Ver detalles" data-id="${v.id}">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'vehiculos:editar_vehiculo' 0 %}".replace('0', v.id) class="edit" title="Editar" data-id="${v.id}">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="#" class="delete" title="Eliminar" data-id="${v.id}">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Evento eliminar
+            document.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const id = parseInt(btn.getAttribute('data-id'), 10);
+                    if (confirm('¿Deseas eliminar este vehículo de forma permanente?')) {
+                        // Simular eliminación
+                        vehiculosData = vehiculosData.filter(v => v.id !== id);
+                        aplicarFiltrosGlobal();
+                        actualizarStats();
+                        cargarFiltrosDinamicos();
+                        // Mostrar mensaje
+                        alert('✅ Vehículo eliminado correctamente');
+                    }
+                });
+            });
+
+            // Eventos ver/editar - redirigen a las URLs de Django
+            document.querySelectorAll('.view').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // La URL ya está en el href
+                });
+            });
+
+            document.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // La URL ya está en el href
+                });
+            });
+
+            renderPagination();
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredVehiculos.length / rowsPerPage);
+            const container = document.getElementById('paginationContainer');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            let html = '';
+            if (currentPage > 1) {
+                html += `<a href="#" data-page="${currentPage - 1}"><i class="fas fa-angle-left"></i></a>`;
+            }
+            html += `<span class="current">${currentPage} / ${totalPages}</span>`;
+            if (currentPage < totalPages) {
+                html += `<a href="#" data-page="${currentPage + 1}"><i class="fas fa-angle-right"></i></a>`;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('a[data-page]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = parseInt(link.getAttribute('data-page'), 10);
+                    renderTable();
+                });
+            });
+        }
+
+        function aplicarFiltrosGlobal() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const marcaVal = document.getElementById('marcaFilter').value;
+            const colorVal = document.getElementById('colorFilter').value;
+            const yearVal = document.getElementById('yearFilter').value;
+
+            filteredVehiculos = vehiculosData.filter(v => {
+                const matchSearch = searchTerm === '' ||
+                    v.etiqueta.toLowerCase().includes(searchTerm) ||
+                    v.vin.toLowerCase().includes(searchTerm) ||
+                    v.modelo.toLowerCase().includes(searchTerm) ||
+                    v.marca_nombre.toLowerCase().includes(searchTerm);
+                const matchMarca = !marcaVal || v.marca_nombre === marcaVal;
+                const matchColor = !colorVal || v.color === colorVal;
+                const matchYear = !yearVal || v.anio == yearVal;
+                return matchSearch && matchMarca && matchColor && matchYear;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        function resetFiltros() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('marcaFilter').value = '';
+            document.getElementById('colorFilter').value = '';
+            document.getElementById('yearFilter').value = '';
+            aplicarFiltrosGlobal();
+        }
+
+        // ============================================================
+        // 4. EVENTOS
+        // ============================================================
+        document.getElementById('filtrarBtn').addEventListener('click', aplicarFiltrosGlobal);
+        document.getElementById('resetFiltrosBtn').addEventListener('click', resetFiltros);
+
+        document.getElementById('searchInput').addEventListener('keyup', aplicarFiltrosGlobal);
+        document.getElementById('marcaFilter').addEventListener('change', aplicarFiltrosGlobal);
+        document.getElementById('colorFilter').addEventListener('change', aplicarFiltrosGlobal);
+        document.getElementById('yearFilter').addEventListener('change', aplicarFiltrosGlobal);
+
+        // ============================================================
+        // 5. TOGGLE SIDEBAR EN MÓVIL
+        // ============================================================
+        const sidebar = document.getElementById('sidebar');
+
+        const mobileToggle = document.createElement('button');
+        mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        mobileToggle.style.cssText = `
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background: #FFFFFF;
+            border: 1px solid #D5DCE6;
+            color: #2A4A6A;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        `;
+
+        document.body.prepend(mobileToggle);
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+
+        const mediaQuery = window.matchMedia('(max-width: 768px)');
+        mediaQuery.addEventListener('change', (e) => {
+            if (e.matches) {
+                mobileToggle.style.display = 'block';
+            } else {
+                mobileToggle.style.display = 'none';
+                sidebar.classList.remove('open');
+            }
+        });
+        if (mediaQuery.matches) {
+            mobileToggle.style.display = 'block';
+        }
+
+        // ============================================================
+        // 6. INICIALIZACIÓN
+        // ============================================================
+        actualizarStats();
+        cargarFiltrosDinamicos();
+        aplicarFiltrosGlobal();
+
+        console.log('🏭 CIAUTO · Parque Industrial Autopartista');
+        console.log('🔗 URLs de Django configuradas correctamente');
+        console.log('📋 Gestión de inventario vehicular');
+    })();
+</script>
+</body>
+</html>

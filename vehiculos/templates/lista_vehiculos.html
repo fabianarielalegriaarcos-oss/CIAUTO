@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Vehículos | CIAUTO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Cargar template tags para QR -->
+    {% load qr_tags %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0c12;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            color: #eef2ff;
+            position: relative;
+        }
+
+        /* Fondo con imagen de autos y degradado */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://acroadtrip.blob.core.windows.net/catalogo-imagenes/s/RT_V_02de1d7cb6784851b815c4c7433fadbd.webp');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: brightness(0.35) contrast(1.1);
+            z-index: -2;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(212,175,55,0.12), transparent 70%),
+                        radial-gradient(circle at 80% 70%, rgba(30,109,242,0.05), transparent 50%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header */
+        .hero {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #F5E1A0, #D4AF37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+        .hero p {
+            color: #cbd5e6;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            border-left: 3px solid #D4AF37;
+            padding-left: 1.2rem;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: #b9c7dd;
+        }
+        .breadcrumb a {
+            color: #FFE5A3;
+            text-decoration: none;
+        }
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Stats */
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .stat-mini {
+            background: rgba(18, 25, 40, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+        .stat-mini .number {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #D4AF37;
+        }
+        .stat-mini .label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #99a7c2;
+            letter-spacing: 1px;
+        }
+
+        /* Barra de acciones */
+        .actions-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.7rem 1.6rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(105deg, #D4AF37, #b48b2c);
+            color: #0c0f16;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(105deg, #e6c25a, #c99f2e);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .btn-outline {
+            background: rgba(20, 30, 45, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #f0f3fa;
+        }
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: #D4AF37;
+            transform: translateY(-2px);
+        }
+        .btn-qr-action {
+            background: rgba(30, 109, 242, 0.2);
+            border: 1px solid rgba(30, 109, 242, 0.3);
+            color: #4A8AF5;
+        }
+        .btn-qr-action:hover {
+            background: rgba(30, 109, 242, 0.3);
+            border-color: #4A8AF5;
+            transform: translateY(-2px);
+        }
+
+        /* Grid de tarjetas */
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .vehicle-card {
+            background: rgba(18, 25, 40, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.3s;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.4);
+        }
+        .vehicle-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.5);
+        }
+
+        .card-header {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .etiqueta {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            background: #D4AF37;
+            color: #0b0e14;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        .etiqueta i {
+            margin-right: 0.4rem;
+        }
+
+        .card-body {
+            padding: 1.2rem 1.5rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.06);
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #D4AF37;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .info-value {
+            font-weight: 500;
+            font-size: 0.85rem;
+            word-break: break-word;
+            text-align: right;
+        }
+        .vin-code {
+            font-family: monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding: 0.8rem 1.5rem 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .card-actions a {
+            color: #cbd5e6;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            padding: 0.3rem;
+            border-radius: 8px;
+        }
+        .card-actions a:hover {
+            color: #D4AF37;
+            transform: scale(1.1);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        .card-actions .btn-qr-card {
+            color: #4A8AF5;
+            font-size: 1.2rem;
+        }
+        .card-actions .btn-qr-card:hover {
+            color: #7AACFF;
+            background: rgba(30, 109, 242, 0.15);
+        }
+
+        .empty-state {
+            text-align: center;
+            background: rgba(18, 25, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 3rem;
+            border: 1px dashed rgba(212,175,55,0.5);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        /* Paginación */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+        .pagination a, .pagination span {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(212,175,55,0.2);
+            text-decoration: none;
+            color: #eef2ff;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .pagination a:hover {
+            background: #D4AF37;
+            color: #0b0e14;
+            border-color: #D4AF37;
+        }
+        .pagination .current {
+            background: #D4AF37;
+            color: #0b0e14;
+            border-color: #D4AF37;
+        }
+        .pagination .disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Modal QR */
+        .qr-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .qr-modal.active {
+            display: flex;
+        }
+
+        .qr-modal-content {
+            background: #1A2533;
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            animation: zoomIn 0.3s ease;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .qr-modal-content .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #8A9AAA;
+            transition: all 0.3s;
+        }
+        .qr-modal-content .close-modal:hover {
+            color: #FFFFFF;
+            transform: rotate(90deg);
+        }
+
+        .qr-modal-content .qr-modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+            font-family: 'Orbitron', monospace;
+        }
+        .qr-modal-content .qr-modal-title i {
+            color: #D4AF37;
+        }
+
+        .qr-modal-content .qr-modal-subtitle {
+            color: #8A9AAA;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .qr-modal-content .qr-modal-image {
+            width: 220px;
+            height: 220px;
+            object-fit: contain;
+            background: white;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(212,175,55,0.2);
+            margin: 0 auto;
+        }
+
+        .qr-modal-content .qr-modal-label {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            color: #D4AF37;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+
+        .qr-modal-content .qr-modal-info {
+            color: #8A9AAA;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .qr-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .qr-modal-actions a {
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .qr-modal-actions .btn-download {
+            background: #D4AF37;
+            color: #0b0e14;
+        }
+        .qr-modal-actions .btn-download:hover {
+            background: #e6c25a;
+            transform: translateY(-2px);
+        }
+
+        .qr-modal-actions .btn-view-all {
+            background: rgba(255,255,255,0.05);
+            color: #cbd5e6;
+            border: 1px solid rgba(212,175,55,0.2);
+        }
+        .qr-modal-actions .btn-view-all:hover {
+            background: rgba(212,175,55,0.15);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #99a7c2;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 750px) {
+            body { padding: 1.5rem; }
+            .vehicles-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+            .stats-mini { grid-template-columns: repeat(2, 1fr); }
+            .actions-bar { justify-content: center; }
+            .qr-modal-content { padding: 1.5rem; }
+            .qr-modal-content .qr-modal-image { width: 160px; height: 160px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="breadcrumb">
+        <a href="{% url 'vehiculos:home' %}"><i class="fas fa-home"></i> Inicio</a> / <span>Vehículos</span>
+    </div>
+
+    <div class="hero">
+        <h1><i class="fas fa-car-side"></i> Flota de vehículos</h1>
+        <p>Etiquetado automático • Trazabilidad por VIN • Códigos QR para cada vehículo</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-mini">
+        <div class="stat-mini">
+            <div class="number">{{ total_vehiculos|default:"0" }}</div>
+            <div class="label">Total Vehículos</div>
+        </div>
+        <div class="stat-mini">
+            <div class="number">{{ total_marcas|default:"0" }}</div>
+            <div class="label">Marcas</div>
+        </div>
+        <div class="stat-mini">
+            <div class="number">{{ total_agencias|default:"0" }}</div>
+            <div class="label">Agencias</div>
+        </div>
+        <div class="stat-mini">
+            <div class="number">{{ total_vehiculos|default:"0" }}</div>
+            <div class="label"><i class="fas fa-qrcode"></i> QR</div>
+        </div>
+    </div>
+
+    <div class="actions-bar">
+        <a href="{% url 'vehiculos:qr_lista' %}" class="btn btn-qr-action">
+            <i class="fas fa-qrcode"></i> Ver todos los QR
+        </a>
+        <a href="{% url 'vehiculos:exportar_excel' %}" class="btn btn-outline">
+            <i class="fas fa-file-excel"></i> Exportar Excel
+        </a>
+        <a href="{% url 'vehiculos:importar_vehiculos' %}" class="btn btn-outline">
+            <i class="fas fa-upload"></i> Importar CSV
+        </a>
+        <a href="{% url 'vehiculos:crear_vehiculo' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Nuevo vehículo
+        </a>
+    </div>
+
+    {% if vehiculos %}
+    <div class="vehicles-grid">
+        {% for v in vehiculos %}
+        <div class="vehicle-card" data-id="{{ v.id }}">
+            <div class="card-header">
+                <span class="etiqueta"><i class="fas fa-tag"></i> {{ v.etiqueta|default:"---" }}</span>
+                <small style="color:#b6c8e5;"><i class="far fa-calendar-alt"></i> {{ v.fecha_registro|date:"d/m/Y" }}</small>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-qrcode"></i> VIN</span>
+                    <span class="info-value vin-code">{{ v.vin|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-car"></i> Modelo</span>
+                    <span class="info-value">{{ v.modelo|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-microchip"></i> Motor</span>
+                    <span class="info-value">{{ v.motor|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-palette"></i> Color</span>
+                    <span class="info-value">{{ v.color|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-calendar-week"></i> Año</span>
+                    <span class="info-value">{{ v.anio|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-building"></i> Agencia</span>
+                    <span class="info-value">{{ v.marca.agencia.nombre|default:"—" }}</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a href="#" class="btn-qr-card" onclick="verQR({{ v.id }}, '{{ v.etiqueta }}', '{{ v.marca.nombre }}', '{{ v.modelo }}')" title="Ver código QR">
+                    <i class="fas fa-qrcode"></i>
+                </a>
+                <a href="{% url 'vehiculos:detalle_vehiculo' v.pk %}" title="Ver detalles"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'vehiculos:editar_vehiculo' v.pk %}" title="Editar"><i class="fas fa-edit"></i></a>
+                <a href="{% url 'vehiculos:eliminar_vehiculo' v.pk %}" title="Eliminar" onclick="return confirm('¿Eliminar permanentemente este vehículo?')"><i class="fas fa-trash-alt"></i></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if vehiculos.has_other_pages %}
+    <div class="pagination">
+        {% if vehiculos.has_previous %}
+            <a href="?page=1"><i class="fas fa-angle-double-left"></i></a>
+            <a href="?page={{ vehiculos.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
+        {% else %}
+            <span class="disabled"><i class="fas fa-angle-double-left"></i></span>
+            <span class="disabled"><i class="fas fa-angle-left"></i></span>
+        {% endif %}
+
+        <span class="current">{{ vehiculos.number }} / {{ vehiculos.paginator.num_pages }}</span>
+
+        {% if vehiculos.has_next %}
+            <a href="?page={{ vehiculos.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+            <a href="?page={{ vehiculos.paginator.num_pages }}"><i class="fas fa-angle-double-right"></i></a>
+        {% else %}
+            <span class="disabled"><i class="fas fa-angle-right"></i></span>
+            <span class="disabled"><i class="fas fa-angle-double-right"></i></span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-car-crash"></i>
+        <h3>No hay vehículos registrados</h3>
+        <p>Comienza importando un archivo CSV o creando uno manualmente.</p>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'vehiculos:importar_vehiculos' %}" class="btn btn-primary"><i class="fas fa-upload"></i> Importar CSV</a>
+            <a href="{% url 'vehiculos:crear_vehiculo' %}" class="btn btn-outline"><i class="fas fa-plus"></i> Crear vehículo</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <footer>
+        <i class="fas fa-chart-line"></i> Sistema de etiquetado automático | Formato <strong>AGENCIA-MARCA-######</strong>
+        <span style="margin: 0 1rem;">|</span>
+        <i class="fas fa-qrcode"></i> Códigos QR disponibles para cada vehículo
+    </footer>
+</div>
+
+<!-- MODAL PARA QR -->
+<div class="qr-modal" id="qrModal">
+    <div class="qr-modal-content" style="position: relative;">
+        <button class="close-modal" onclick="cerrarQR()">&times;</button>
+        <div class="qr-modal-title"><i class="fas fa-qrcode"></i> Código QR</div>
+        <div class="qr-modal-subtitle" id="qrModalSubtitle">Escanea para acceder al vehículo</div>
+        <img id="qrModalImage" class="qr-modal-image" src="" alt="QR" />
+        <div class="qr-modal-label" id="qrModalEtiqueta">---</div>
+        <div class="qr-modal-info" id="qrModalInfo">---</div>
+        <div class="qr-modal-actions">
+            <a id="qrDownloadLink" href="#" class="btn-download">
+                <i class="fas fa-download"></i> Descargar
+            </a>
+            <a href="{% url 'vehiculos:qr_lista' %}" class="btn-view-all">
+                <i class="fas fa-qrcode"></i> Ver todos
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // FUNCIONES PARA QR - USANDO LAS URLS DE DJANGO
+        // ============================================================
+        function verQR(id, etiqueta, marca, modelo) {
+            // Usar la URL definida en urls.py: vehiculo_qr_json
+            const url = `/vehiculos/${id}/qr-json/`;
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error al cargar el QR');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('qrModalImage').src = data.qr_base64;
+                    document.getElementById('qrModalEtiqueta').textContent = data.etiqueta;
+                    document.getElementById('qrModalInfo').textContent = `${data.marca} ${data.modelo} · ${data.anio}`;
+                    document.getElementById('qrModalSubtitle').textContent = `Escanea para acceder a ${data.marca} ${data.modelo}`;
+                    
+                    // Usar la URL definida en urls.py: descargar_qr
+                    document.getElementById('qrDownloadLink').href = `/vehiculos/qr-descargar/${id}/`;
+                    
+                    document.getElementById('qrModal').classList.add('active');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al cargar el código QR: ' + error.message);
+                });
+        }
+        window.verQR = verQR;
+
+        function cerrarQR() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+        window.cerrarQR = cerrarQR;
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                cerrarQR();
+            }
+        });
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarQR();
+            }
+        });
+
+        console.log('🚗 CIAUTO · Flota de vehículos');
+        console.log('🔗 URLs de Django configuradas correctamente');
+        console.log('📱 Haz clic en el ícono QR para ver el código');
+        console.log('📌 URLs QR:');
+        console.log('  - QR Lista: {% url "vehiculos:qr_lista" %}');
+        console.log('  - QR Descargar: /vehiculos/qr-descargar/<id>/');
+        console.log('  - QR JSON: /vehiculos/<id>/qr-json/');
+    })();
+</script>
+</body>
+</html>

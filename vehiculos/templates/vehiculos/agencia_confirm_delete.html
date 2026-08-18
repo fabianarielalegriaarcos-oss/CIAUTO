@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIAUTO | Eliminar Agencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f1a;
+            color: #eef2ff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Container principal */
+        .delete-container {
+            max-width: 520px;
+            width: 100%;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tarjeta principal */
+        .delete-card {
+            background: rgba(18, 25, 40, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            overflow: hidden;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Header */
+        .delete-header {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.9) 0%, rgba(185, 28, 28, 0.95) 100%);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .delete-header .icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .delete-header h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .delete-header p {
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        /* Body */
+        .delete-body {
+            padding: 2rem;
+        }
+
+        /* Warning box */
+        .warning-box {
+            background: rgba(220, 38, 38, 0.1);
+            border-left: 4px solid #dc2626;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-box i {
+            color: #dc2626;
+            font-size: 1.2rem;
+        }
+
+        .warning-box span {
+            color: #fca5a5;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        /* Info de la agencia */
+        .agency-info {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .agency-name-large {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #D4AF37;
+            text-align: center;
+            margin-bottom: 1.25rem;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .agency-name-large i {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+
+        .agency-info h3 {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .agency-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .agency-detail:last-child {
+            border-bottom: none;
+        }
+
+        .agency-detail .label {
+            font-weight: 500;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .agency-detail .label i {
+            width: 20px;
+            color: #D4AF37;
+        }
+
+        .agency-detail .value {
+            color: #eef2ff;
+            font-weight: 600;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Stats de advertencia */
+        .alert-stats {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-badge {
+            flex: 1;
+            background: rgba(220, 38, 38, 0.1);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .stat-badge .number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #dc2626;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .stat-badge .label {
+            font-size: 0.7rem;
+            color: #fca5a5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .warning-box-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid #f59e0b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .warning-box-warning i {
+            color: #f59e0b;
+            font-size: 1.2rem;
+        }
+
+        .warning-box-warning span {
+            color: #fcd34d;
+            font-size: 0.8rem;
+        }
+
+        /* Botones */
+        .delete-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-delete {
+            flex: 1;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            color: #eef2ff;
+            text-decoration: none;
+            padding: 0.875rem;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #D4AF37;
+            transform: translateY(-2px);
+            text-decoration: none;
+            color: #D4AF37;
+        }
+
+        /* Footer */
+        .text-muted-small {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .delete-body {
+                padding: 1.5rem;
+            }
+            .delete-actions {
+                flex-direction: column;
+            }
+            .alert-stats {
+                flex-direction: column;
+            }
+            .agency-name-large {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="delete-container">
+        <div class="delete-card">
+            <div class="delete-header">
+                <div class="icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>Eliminar Agencia</h2>
+                <p>Esta acción no se puede deshacer</p>
+            </div>
+
+            <div class="delete-body">
+                <div class="warning-box">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>¡Cuidado! Estás a punto de eliminar una agencia permanentemente.</span>
+                </div>
+
+                <div class="agency-info">
+                    <div class="agency-name-large">
+                        <i class="fas fa-building"></i> {{ agencia.nombre }}
+                    </div>
+                    
+                    <h3><i class="fas fa-info-circle"></i> DETALLES DE LA AGENCIA</h3>
+                    <div class="agency-detail">
+                        <span class="label"><i class="fas fa-code"></i> Código</span>
+                        <span class="value">{{ agencia.codigo|default:"—" }}</span>
+                    </div>
+                    <div class="agency-detail">
+                        <span class="label"><i class="fas fa-calendar-alt"></i> Fecha registro</span>
+                        <span class="value">{{ agencia.fecha_registro|date:"d/m/Y H:i"|default:"—" }}</span>
+                    </div>
+                    <div class="agency-detail">
+                        <span class="label"><i class="fas fa-tags"></i> Marcas asociadas</span>
+                        <span class="value">{{ agencia.marca_set.count }}</span>
+                    </div>
+                    <div class="agency-detail">
+                        <span class="label"><i class="fas fa-car"></i> Vehículos asociados</span>
+                        <span class="value">{{ agencia.vehiculo_set.count }}</span>
+                    </div>
+                </div>
+
+                {% if agencia.marca_set.count > 0 or agencia.vehiculo_set.count > 0 %}
+                <div class="alert-stats">
+                    <div class="stat-badge">
+                        <div class="number">{{ agencia.marca_set.count }}</div>
+                        <div class="label">Marcas afectadas</div>
+                    </div>
+                    <div class="stat-badge">
+                        <div class="number">{{ agencia.vehiculo_set.count }}</div>
+                        <div class="label">Vehículos afectados</div>
+                    </div>
+                </div>
+                <div class="warning-box-warning">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Al eliminar esta agencia, también se eliminarán todas sus marcas y vehículos asociados.</span>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="delete-actions">
+                        <a href="/agencias/" class="btn-cancel">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn-delete">
+                            <i class="fas fa-trash-alt"></i> Sí, eliminar
+                        </button>
+                    </div>
+                </form>
+                <div class="text-muted-small">
+                    <i class="fas fa-lock"></i> Esta acción es irreversible y eliminará todos los datos relacionados
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
